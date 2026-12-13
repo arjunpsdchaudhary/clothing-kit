@@ -14,3 +14,12 @@ The pinned `@sparticuz/chromium` binary requires NSS and NSPR shared libraries (
 - [Mobile](editor-mobile.png)
 
 This is one engine and two emulated viewports, not real-device, cross-browser or screen-reader testing. Axe is an automated check, not a comprehensive accessibility audit. The fixture uses a deterministic sample document and a single rectangle; it does not test image assets or production performance.
+
+## Reference playground
+
+`PLAYGROUND_SCREENSHOTS_DIR=docs/evidence node --test tests/playground.test.mjs` builds and serves the actual playground, exercising sample editing, history, front/back switching, shape creation, canvas selection, invalid geometry, deletion and reset in Chromium at desktop and touch-emulated 320px mobile sizes. It checks document overflow, stage sizing, page/console errors and automated axe findings. Captured after the shape editing workflow:
+
+- [Playground desktop](playground-desktop.png)
+- [Playground mobile](playground-mobile.png)
+
+The same browser and system-library limitations described above apply.

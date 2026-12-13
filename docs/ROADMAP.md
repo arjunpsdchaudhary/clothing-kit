@@ -49,7 +49,7 @@ Milestones are completed by evidence, not by elapsed time. A milestone is not co
 
 ## Milestone 3 — Renderer and customizable React editor
 
-**Status:** In progress. Issue #15 delivered renderer contracts and the optional Konva adapter in [PR #16](https://github.com/arjunpsdchaudhary/clothing-kit/pull/16). Issue #17 proposes the initial optional React editor with injected rendering, replaceable composition, and mobile-first controls; review and broader accessibility/device verification remain outstanding. See the [renderer contracts](../packages/renderer-contracts/README.md) and [Konva adapter](../packages/renderer-konva/README.md).
+**Status:** Implementation-complete for the current editor slice. Renderer contracts and the optional Konva adapter were merged in [PR #16](https://github.com/arjunpsdchaudhary/clothing-kit/pull/16); the customizable React editor was merged and reviewed in [PR #18](https://github.com/arjunpsdchaudhary/clothing-kit/pull/18). The current documented slots support the exit criteria for custom UI composition. Physical-device, screen-reader and cross-browser verification remain outstanding follow-up QA, not completed acceptance evidence. See the [renderer contracts](../packages/renderer-contracts/README.md), [Konva adapter](../packages/renderer-konva/README.md) and [React editor](../packages/editor-react/README.md).
 
 - Renderer-neutral render descriptions.
 - Renderer adapter contract.
@@ -61,6 +61,8 @@ Milestones are completed by evidence, not by elapsed time. A milestone is not co
 **Exit criteria:** A developer can use the engine with a custom UI, or mount the standard React editor and replace/extend documented components without forking the package.
 
 ## Milestone 4 — Playground and product-quality UX
+
+**Status:** In progress. Issue #19 proposes an initial command-based reference playground; it does not complete the broader milestone or its deferred capabilities.
 
 - Reference editor experience based on the audited `canvas-studio` interaction patterns.
 - Printable area only in the 2D authoring canvas.

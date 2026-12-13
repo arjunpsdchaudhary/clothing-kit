@@ -16,7 +16,7 @@ export default [
     languageOptions: { globals: globals.node },
   },
   {
-    files: ["tests/browser.test.mjs"],
+    files: ["tests/browser.test.mjs", "tests/playground.test.mjs"],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
 ];
