@@ -48,8 +48,9 @@ The [canvas-studio audit](../reference-audits/canvas-studio.md) supports a singl
 - [ADR 0003: package boundaries](adr/0003-package-boundaries.md)
 - [ADR 0004: persistence and assets](adr/0004-persistence-assets.md)
 - [ADR 0005: provider-independent AI](adr/0005-provider-independent-ai.md)
+- [ADR 0006: headless commands and atomic history](adr/0006-canvas-core-commands.md) (proposed)
 
-All five ADRs are accepted as architectural direction. The v1 document decisions are specified below; extension signatures and other package export formats remain deferred and must not be inferred as implemented contracts. See [tooling](../TOOLING.md), [release policy](../RELEASING.md) and [roadmap](../ROADMAP.md).
+ADRs 0001–0005 are accepted as architectural direction; ADR 0006 is proposed. The v1 document decisions are specified below; extension signatures and other package export formats remain deferred and must not be inferred as implemented contracts. See [tooling](../TOOLING.md), [release policy](../RELEASING.md) and [roadmap](../ROADMAP.md).
 
 ## Design document contract
 

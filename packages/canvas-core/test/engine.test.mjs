@@ -332,3 +332,96 @@ test("runtime transitive dependency tree is limited and emitted import is headle
     /\b(?:window|document\.createElement|localStorage)\b/,
   );
 });
+
+test("all v1 element kinds can be added, replaced and removed", () => {
+  const document = doc();
+  document.assets.push({
+    id: "asset",
+    name: "Image",
+    mimeType: "image/png",
+    pixelWidth: 5,
+    pixelHeight: 5,
+  });
+  const engine = createCanvasEngine(document);
+  const frame = shape().frame;
+  const elements = [
+    {
+      id: "text",
+      layerId: "layer",
+      kind: "text",
+      frame,
+      rotation: 0,
+      text: "Hello",
+      fontFamily: "Inter",
+      fontSizeMm: 4,
+      fill: "#ffffffff",
+    },
+    shape(),
+    {
+      id: "path",
+      layerId: "layer",
+      kind: "path",
+      frame,
+      rotation: 0,
+      points: [
+        { x: 0, y: 0 },
+        { x: 10, y: 5 },
+      ],
+      closed: false,
+      stroke: "#000000ff",
+      strokeWidthMm: 1,
+    },
+    {
+      id: "image",
+      layerId: "layer",
+      kind: "image",
+      frame,
+      rotation: 0,
+      assetId: "asset",
+    },
+  ];
+  for (const element of elements) {
+    assert.equal(engine.execute(add(element)), true);
+    const replacement = { ...element, frame: { ...element.frame, x: 11 } };
+    assert.equal(
+      engine.execute({
+        type: "element.replace",
+        id: element.id,
+        element: replacement,
+      }),
+      true,
+    );
+    assert.equal(
+      engine
+        .snapshot()
+        .document.elements.find((entry) => entry.id === element.id).frame.x,
+      11,
+    );
+    assert.equal(
+      engine.execute({ type: "element.remove", id: element.id }),
+      true,
+    );
+  }
+  assert.equal(engine.snapshot().document.elements.length, 0);
+});
+
+test("net-zero and identical commands do not destroy redo", () => {
+  const engine = createCanvasEngine(doc());
+  engine.execute(add());
+  engine.execute({ type: "element.translate", id: "shape", dx: 1, dy: 0 });
+  engine.undo();
+  assert.equal(
+    engine.execute({ type: "element.replace", id: "shape", element: shape() }),
+    false,
+  );
+  assert.equal(
+    engine.transaction([
+      add(shape("temporary")),
+      { type: "element.remove", id: "temporary" },
+    ]),
+    false,
+  );
+  assert.equal(engine.snapshot().canRedo, true);
+  assert.equal(engine.redo(), true);
+  assert.equal(engine.snapshot().document.elements[0].frame.x, 11);
+});

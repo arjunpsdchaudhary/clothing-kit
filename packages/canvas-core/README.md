@@ -1,0 +1,57 @@
+# @clothing-kit/canvas-core
+
+A private, Node-compatible, framework-independent editing engine over `@clothing-kit/design-types` v1. From the workspace root run `npm ci`, then `npm run build`; package builds/typechecks first build `design-types`. ESM and TypeScript declarations are exposed from `@clothing-kit/canvas-core`; CommonJS and publishing are not supported yet.
+
+```ts
+import {
+  createCanvasEngine,
+  type CanvasCommand,
+} from "@clothing-kit/canvas-core";
+const engine = createCanvasEngine(validDocument);
+const command: CanvasCommand = {
+  type: "element.translate",
+  id: "shape_1",
+  dx: 2.5,
+  dy: 0,
+};
+engine.execute(command);
+const { document, selection, viewport, canUndo, canRedo } = engine.snapshot();
+engine.undo();
+```
+
+## Public API and state
+
+Exports are `CanvasEngine`, `createCanvasEngine`, `parseCanvasCommand`, `CanvasError` and types `CanvasCommand`, `CanvasErrorCode`, `CanvasIssue`, `EditorSnapshot`, `Viewport`. Construction requires a valid **current v1** design document; it does not migrate legacy input. Parse/migrate using `design-types` first. Commands and document inputs are checked as plain JSON data, then the canonical schema validates the result. Returned snapshots and accepted inputs are detached copies: mutating them cannot mutate the engine. There are no subscriptions, resources, disposal method or async operations.
+
+`snapshot()` returns the document plus transient selection (element IDs), viewport `{ x, y, zoom }` and history availability. Selection requires distinct existing IDs; viewport coordinates are finite transient numbers and zoom must be positive. Changes to selection or viewport never enter the document or history. When a document change, undo or redo removes selected elements, selection is pruned; restoring an element does not restore selection. Viewport is unchanged by history.
+
+## Commands and transactions
+
+JSON command variants are `{type: "element.add", element}`, `{type: "element.replace", id, element}`, `{type: "element.remove", id}`, and `{type: "element.translate", id, dx, dy}`. Replace uses a **complete** v1 element with the same ID, not a partial patch. Add/replace support all v1 element kinds; layers, surfaces and assets must already exist. `parseCanvasCommand` checks JSON, keys, element shape and delta precision; document-dependent IDs, references, uniqueness and printable bounds are checked on execution. Inputs containing functions, undefined, nonfinite numbers, negative zero, BigInt, symbols, class instances, accessors, holes or cycles are rejected rather than silently coerced by JSON. Plain objects and dense arrays only.
+
+`execute(command)` and `transaction(commands)` synchronously return true on a document change and false for an empty or net-no-op batch. A transaction is a flat array (nested arrays/callback transactions are rejected); each intermediate document must be valid. Successful batches create exactly one undo step, failed batches change nothing, including history and transient state. No-op batches create no history and preserve redo. Undo/redo return false at boundaries; a successful new document change after undo clears redo. History is unbounded and in-memory; hosts should avoid unbounded editing sessions until a history limit is designed.
+
+Translation deltas are mm with at most three decimals and are added in integer thousandths. Element frame rotation and printable bounds are validated by the existing v1 schema; no viewport/pixel conversions or implicit rounding are performed. A change that leaves the printable area, including its rotated frame, fails atomically. There is no standalone geometry or extension registry yet: a new kind must first be supported by `design-types`.
+
+## Errors and limits
+
+`CanvasError` exposes `code` and `issues` (`path`, `message`): `INVALID_JSON`, `INVALID_COMMAND`, `INVALID_DOCUMENT`, `NOT_FOUND` or `INVALID_TRANSIENT`. Document validation issues preserve schema paths; transaction errors prefix the command index. JSON validation errors on the entire transaction already contain array-index paths. Invalid input leaves engine state unchanged. Extremely deep or huge input and hostile proxies are not resource-limited or a security sandbox; hosts should impose input size and trust limits.
+
+No renderer, UI, database, asset storage, AI, collaboration, persistence, command rebase, history limit or plugin framework is included. Runtime dependency checks inspect the installed npm tree and emitted entry import, but do not prove every dynamic import, transitive source, bundle or runtime environment is safe. See [ADR 0006](../../docs/architecture/adr/0006-canvas-core-commands.md).
+
+## Local verification (2026-12-13)
+
+Linux, Node `v22.22.3`, npm `10.9.8`; generated package `dist` directories were removed first, then these root commands ran serially:
+
+| Command                    | Exit | Result                                                                                            |
+| -------------------------- | ---: | ------------------------------------------------------------------------------------------------- |
+| `npm ci`                   |    0 | 116 packages installed, 119 audited, 0 vulnerabilities; ESLint 9.39.4 deprecation warning.        |
+| `npm run format:check`     |    0 | All matched files passed; root exclusions apply.                                                  |
+| `npm run lint`             |    0 | Root and both workspaces passed.                                                                  |
+| `npm run typecheck`        |    0 | Root and both workspaces passed; dependency built first.                                          |
+| `npm test`                 |    0 | 2 root, 9 canvas-core and 10 design-types tests passed; public TypeScript consumer checks passed. |
+| `npm run build`            |    0 | Both workspace builds passed.                                                                     |
+| `npm run check:boundaries` |    0 | Existing guard passed for 2 workspaces.                                                           |
+| `git diff --check`         |    0 | No tracked whitespace errors.                                                                     |
+
+This is local evidence, not a claim that the PR's remote CI or package publication has passed.

@@ -21,7 +21,7 @@ Milestones are completed by evidence, not by elapsed time. A milestone is not co
 
 ## Milestone 1 — Design document contract
 
-**Status:** In progress; implementation under review (issue #7). See [v1 contract](architecture/design-document.md) and the [package README](../packages/design-types/README.md). Exact local checks are recorded in the README; approval and release readiness remain outstanding.
+**Status:** Complete. The [v1 contract](architecture/design-document.md) was merged in [PR #9](https://github.com/arjunpsdchaudhary/clothing-kit/pull/9); [PR CI run #15](https://github.com/arjunpsdchaudhary/clothing-kit/actions/runs/49093612283) and [post-merge CI run #16](https://github.com/arjunpsdchaudhary/clothing-kit/actions/runs/49093852311) passed. The [package README](../packages/design-types/README.md) records local checks. Publication remains blocked on license and release readiness.
 
 - Canonical Zod-backed design document schema.
 - Physical print-area dimensions and units.
@@ -34,6 +34,8 @@ Milestones are completed by evidence, not by elapsed time. A milestone is not co
 **Exit criteria:** Valid documents round-trip; invalid references and print constraints are rejected with useful structured errors; schema evolution has an explicit migration path.
 
 ## Milestone 2 — Framework-independent canvas core
+
+**Status:** In progress; initial command engine under review in issue #10. [Canvas-core README](../packages/canvas-core/README.md) and [ADR 0006](architecture/adr/0006-canvas-core-commands.md) document its scope. A reviewed extension registry/interface, broader package-consumer and boundary hardening, and acceptance review remain outstanding; no milestone completion is claimed.
 
 - Node-compatible TypeScript package.
 - Editor engine and immutable document state.
