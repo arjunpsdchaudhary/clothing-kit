@@ -1,6 +1,6 @@
 # ADR 0001: Canonical document geometry and units
 
-- **Status:** Proposed; owner review required.
+- **Status:** Accepted (2026-12-13).
 - **Context:** Apparel work requires repeatable physical dimensions. The reference uses a fixed pixel-like artboard and optionally serializes viewport state; neither is a print contract.
 - **Decision:** Canonical document geometry, surface size, object positions and print constraints use millimetres in surface-local coordinates. Each print surface has explicit dimensions and identity; authoring shows the printable surface, not a garment mockup. Screen pixels derive from an explicit viewport transform, and export pixels from physical dimensions and explicit DPI (`mm / 25.4 × DPI`); specify rounding at export. Selection, pan, zoom, tools and panel state are transient, not saved design coordinates. Persist schema version and migrate documents explicitly.
 - **Consequences:** Device zoom and viewport do not change physical geometry. Import/export must convert explicitly; invalid or non-finite coordinates must be rejected. Rotation direction/origin, coordinate handedness, precision, bounds, units for non-geometric properties and rounding policy must be specified and tested with the Milestone 1 schema, not guessed here. Garment placement and 3D mapping are separate. No schema or migration is implemented by this ADR.
