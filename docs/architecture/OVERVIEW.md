@@ -1,72 +1,52 @@
 # Architecture overview
 
-## Proposed package map
+**Status: proposed for owner review**, not an approved public API. The map below is the intended target, not an instruction to create all packages now. ADRs are proposed together with it; Milestone 0 remains open until review and remaining exit evidence. Names are planning names, not published artifacts.
 
-The exact workspace layout will be approved after the reference audit. The current target is:
+## Package map and adoption
 
-```text
-apps/
-  playground/                 # Reference editor experience and integration demos
-  docs/                        # Developer documentation site (later)
-packages/
-  design-types/                # Canonical Zod document contract and migrations
-  canvas-core/                  # Framework-independent editor engine
-  renderer-contracts/           # Renderer-neutral render descriptions (if needed)
-  renderer-konva/               # Konva adapter
-  editor-react/                 # Customizable React editor and UI components
-  ai-core/                      # Provider-neutral AI contracts and orchestration
-  ai-provider-openai/            # Optional provider adapter
-  ai-provider-google/            # Optional provider adapter
-  ai-provider-ollama/            # Optional local provider adapter
-  export-engine/                 # Print preflight and export
-  garment-preview-three/         # Separate 3D garment preview
-```
+| Workspace (`@clothing-kit/` prefix)                              | Responsibility / independent adoption                                                                         | Allowed direct internal dependencies                |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `design-types`                                                   | Versioned, validated print document, migrations and stable asset references                                   | none                                                |
+| `canvas-core`                                                    | Node-safe commands, history, geometry and editing state; usable without UI                                    | `design-types`                                      |
+| `renderer-contracts`                                             | Renderer-neutral render descriptions and extension contracts; create only if a separate boundary is justified | `design-types`                                      |
+| `renderer-konva`                                                 | Konva implementation of renderer contracts                                                                    | `design-types`, `renderer-contracts`                |
+| `editor-react`                                                   | Optional React editor, injected renderer and replaceable tools/panels                                         | `design-types`, `canvas-core`, `renderer-contracts` |
+| `ai-core`                                                        | Provider-neutral tasks, capabilities, action plans and orchestration; optional                                | `design-types`, `canvas-core`                       |
+| `ai-provider-openai`, `ai-provider-google`, `ai-provider-ollama` | Separate optional vendor adapters; examples, not mandatory first providers                                    | `ai-core`                                           |
+| `export-engine`                                                  | Print preflight and physical output                                                                           | `design-types`, `renderer-contracts`                |
+| `garment-preview-three`                                          | Separate 3D garment mapping and preview                                                                       | `design-types`                                      |
+| `playground` (app)                                               | Reference host, demo and manual QA; composition root                                                          | any of the above                                    |
 
-This is a proposed map, not a commitment to create every package immediately. Avoid splitting packages unless there is a real independent adoption or dependency-boundary benefit.
+No commerce, auth, database or provider implementation is owned by the reusable editor. A host injects persistence and asset adapters rather than making the core depend on a storage vendor. Storage contracts belong initially with the consuming host/integration boundary; create a separate contract package only if real independent reuse warrants it. A docs site or commerce application is future work and needs a reviewed map/rule change before adding a workspace.
 
-## Dependency direction
+## Dependency graph
+
+Arrows **always mean “imports/depends on”**; arrows are not data flow. Only listed edges are permitted, not mandatory. Internal dependencies must be declared and use public package entry points, not relative cross-package paths.
 
 ```text
-design-types
-    ↑
-canvas-core
-    ↑
-renderer-contracts ← renderer adapters
-    ↑
-editor-react
-    ↑
-playground
-
-ai-core → provider adapters
-    │
-    └── validated action plans → canvas-core command API
-
-design-types → export-engine
-design-types → garment-preview-three
+canvas-core --------------------------> design-types
+renderer-contracts -------------------> design-types
+renderer-konva -----------------------> renderer-contracts, design-types
+editor-react -------------------------> canvas-core, renderer-contracts, design-types
+ai-core ------------------------------> canvas-core, design-types
+ai-provider-{openai,google,ollama} ---> ai-core
+export-engine ------------------------> renderer-contracts, design-types
+garment-preview-three ----------------> design-types
+playground ---------------------------> chosen packages above
 ```
 
-Arrows indicate allowed dependency direction/consumption. The core must not import renderer, React, AI provider, commerce, database or auth packages.
+The host wires an AI proposal to validation and commands; this is a runtime data flow, **not** a reverse dependency from `canvas-core` to AI. Likewise the 3D preview consumes document snapshots, not editor internals. A renderer does not own mutations. Provider packages do not import canvas-core internals. No saved document contains viewport/selection, provider configuration or credentials.
 
-## Canonical document vs runtime state
+## Audit-informed decisions
 
-Persisted design state contains physical design content: print surfaces, dimensions, objects, layers, asset references, metadata and schema version. Runtime editor state contains selection, viewport, active tool, hover, panels and temporary drag state. Runtime state must not contaminate the persisted design document.
+The [canvas-studio audit](../reference-audits/canvas-studio.md) supports a single command path, undoable transactions, pure shape definitions, renderer-neutral descriptions, registry-driven extensions and an optional React UI. Its fixed pixel-like 1200×760 artboard is not our physical document model; base64/local storage is not a production asset pipeline; its single application tree is not proof of independently installable packages. Source observations and limited runtime checks are not production or accessibility certification. Keep 2D authoring limited to the printable surface, with garment previews separate.
 
-## Units and transforms
+## Decisions and further work
 
-Use millimetres as the canonical physical coordinate unit for apparel print surfaces. Convert to screen pixels through an explicit viewport transform. Export converts millimetres to output pixels using the selected DPI. Rotation units and transform conventions must be explicitly specified in the design contract and architecture decision records.
+- [ADR 0001: physical geometry](adr/0001-geometry-units.md)
+- [ADR 0002: renderer and extensions](adr/0002-renderer-extensions.md)
+- [ADR 0003: package boundaries](adr/0003-package-boundaries.md)
+- [ADR 0004: persistence and assets](adr/0004-persistence-assets.md)
+- [ADR 0005: provider-independent AI](adr/0005-provider-independent-ai.md)
 
-## Extensibility
-
-Consumers should be able to register custom object types, geometry/operations, renderer primitives, toolbar tools, inspector controls and editor panels through stable public interfaces. A custom renderer or UI must not need to fork canvas-core. Extension APIs must be versioned and tested as public contracts.
-
-## AI isolation
-
-AI provider adapters implement provider-neutral capabilities. AI returns validated intent/action plans; the host's AI orchestration applies them through canvas-core commands. API keys stay in the host's trusted server environment. The playground may demonstrate provider setup, but must not require a provider to use the editor.
-
-## 3D separation
-
-The garment preview package consumes a canonical document and garment/print-surface mapping data. It owns model loading, UV mapping, texture composition and Three.js rendering. It does not own the 2D design document or editing history.
-
-## Architecture status
-
-This document describes the intended direction. Decisions affecting persisted data, public API shape, package dependencies, provider routing and rendering contracts require ADRs before implementation.
+All five are proposed, not accepted. Details such as schema shape, precision, migration algorithms, extension signatures and package export formats are deferred to their milestones and must not be inferred as implemented contracts. See [tooling](../TOOLING.md), [release policy](../RELEASING.md) and [roadmap](../ROADMAP.md).

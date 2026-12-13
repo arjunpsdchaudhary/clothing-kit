@@ -1,0 +1,7 @@
+# ADR 0002: Renderer and extension architecture
+
+- **Status:** Proposed; owner review required.
+- **Context:** The reference's pure shape definitions and primitive registry enable extensions, while its implementation combines the editor and app in one tree.
+- **Decision:** The headless engine owns state and validates serializable commands. Object definitions provide deterministic geometry, validation and renderer-neutral descriptions; a renderer adapter maps descriptions to primitives. React UI, tools, panels and inspector controls are replaceable host extensions. Adapters draw snapshots and send editing intent through commands; they do not mutate state or own history. Konva is one optional adapter, not a core dependency. Define public versioned registration and compatibility contracts before implementation. A separate renderer-contracts package is conditional on actual independent use.
+- **Consequences:** Custom UIs and renderers do not fork core; extensions need contracts, invalid-input tests, graceful unknown-type handling, capability/version negotiation and renderer fallback policy. Avoid runtime dynamic-code trust assumptions; host explicitly registers trusted extensions. Contract signatures and serialization for custom objects remain Milestone 1–3 work.
+- **Alternatives:** Hardcoded type switches or Konva nodes in persisted data couple documents to a renderer; rejected. The reference is inspiration, not code to copy.

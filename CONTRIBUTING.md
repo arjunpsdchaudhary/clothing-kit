@@ -16,7 +16,7 @@ Read [AGENTS.md](./AGENTS.md), [PROJECT.md](./PROJECT.md), [the roadmap](./docs/
 
 ## Verification
 
-Run the package-specific checks first, then the relevant workspace checks. Run build/typecheck/test steps serially if they write to shared generated output. Include exact commands and outcomes in the PR.
+See [workspace tooling](./docs/TOOLING.md) for the exact root commands, current coverage and required scripts for new workspaces. Run the package-specific checks first, then the relevant workspace checks. Run build/typecheck/test steps serially if they write to shared generated output. Include exact commands and outcomes in the PR.
 
 ## Pull requests
 

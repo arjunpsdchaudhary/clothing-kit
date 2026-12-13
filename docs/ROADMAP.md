@@ -10,10 +10,12 @@ Milestones are completed by evidence, not by elapsed time. A milestone is not co
 - [x] Define agent and contributor workflow.
 - [x] Establish roadmap and architecture documentation locations.
 - [ ] Complete reference-project audit of `canvas-studio` (including full UI and test review).
-- [ ] Approve package map and dependency graph.
-- [ ] Approve initial architecture decision records.
-- [ ] Establish CI, formatting, linting, typecheck and test conventions.
-- [ ] Establish release/versioning policy for independently published packages.
+- [ ] Approve [package map and dependency graph](architecture/OVERVIEW.md). Proposed for review; no approval recorded.
+- [ ] Approve [initial ADRs](architecture/OVERVIEW.md#decisions-and-further-work). Proposed for review; no approval recorded.
+- [x] Establish [workspace and CI conventions](TOOLING.md) for formatting, linting, typecheck, tests, builds and boundary checks. Package-specific checks remain to be added when packages exist; remote CI must run.
+- [x] Establish [release/versioning conventions](RELEASING.md); publication remains blocked on license, ownership and package readiness.
+
+**Evidence and remaining limitations:** The [reference audit](reference-audits/canvas-studio.md) records source inspection and partial runtime/visual verification (PR #5); full UI, accessibility, real-device and integration review remains incomplete, and reference lint and an unconfigured build failed. This foundation PR proposes the map/ADRs and adds checks; review and approval remain outstanding. There are no implementation packages yet, so package build and package dependency checks skip rather than prove package behavior. Remote CI and release readiness are not established merely by local checks.
 
 **Exit criteria:** A developer can understand the product, its package layers, boundaries, milestone process and contribution workflow from repository docs alone. Architecture is approved before foundational code is generated.
 

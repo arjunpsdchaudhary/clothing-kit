@@ -1,0 +1,7 @@
+# ADR 0004: Persistence and asset storage adapters
+
+- **Status:** Proposed; owner review required.
+- **Context:** The reference uses browser local storage, data URLs and optional PostgreSQL routes. Hosts have different security, storage and lifecycle requirements.
+- **Decision:** Hosts inject interfaces for document load/save and asset put/get/resolve; core owns neither database clients nor credentials. Canonical documents store versioned content, stable asset IDs and explicit metadata, not expiring URLs, provider credentials or embedded application state. Adapters resolve IDs to usable bytes/URLs outside the canonical document; accepted edits still use validated commands. Save/load validates version and references and uses explicit migration; define concurrency/conflict handling in the host contract rather than silently overwriting. 2D, export and 3D consume the same stable references.
+- **Consequences:** Consumers can implement local, cloud or in-memory adapters; contracts must define failures, permissions, cancellation, lifecycle/deletion, ownership and conflict semantics before release. Host controls secret storage, untrusted uploads, quotas and access checks. Offline and synchronization policy are future design work; a resolved URL is not a stable ID. No database, storage service, or adapter API is implemented now.
+- **Alternatives:** Data URLs in every document or a fixed database simplify a demo but limit scale, portability and security; rejected as the required contract.
