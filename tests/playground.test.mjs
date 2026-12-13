@@ -86,6 +86,36 @@ test("playground browser workflows on desktop and mobile", async (t) => {
     const surface = page.getByRole("application", {
       name: "Printable design surface",
     });
+    /** @param {number} x @param {number} y @param {number} dx @param {number} dy */
+    const drag = async (x, y, dx, dy) => {
+      if (spec.mobile) {
+        const client = await context.newCDPSession(page);
+        await client.send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints: [{ x, y }],
+        });
+        await client.send("Input.dispatchTouchEvent", {
+          type: "touchMove",
+          touchPoints: [{ x: x + dx / 2, y: y + dy / 2 }],
+        });
+        await client.send("Input.dispatchTouchEvent", {
+          type: "touchMove",
+          touchPoints: [{ x: x + dx, y: y + dy }],
+        });
+        await client.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+        await client.detach();
+      } else {
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x + dx / 2, y + dy / 2);
+        await page.mouse.move(x + dx, y + dy);
+        await page.mouse.up();
+      }
+    };
+
     await surface.locator("canvas").first().waitFor();
     assert.equal(
       await page.evaluate(
@@ -116,6 +146,30 @@ test("playground browser workflows on desktop and mobile", async (t) => {
     await surface.focus();
     await page.keyboard.press("ArrowRight");
     assert.equal(await page.getByLabel("X mm").inputValue(), "13");
+    await surface.scrollIntoViewIfNeeded();
+    const textCanvas = surface.locator("canvas").first();
+    const textBox = await textCanvas.boundingBox();
+    assert.ok(textBox);
+    const ink = await textCanvas.evaluate((canvas) => {
+      if (!(canvas instanceof HTMLCanvasElement))
+        throw new Error("Expected a canvas");
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("No 2D context");
+      const data = context.getImageData(0, 0, canvas.width, canvas.height);
+      for (let y = 42; y < 100; y++)
+        for (let x = 28; x < 170; x++) {
+          if ((data.data[(y * data.width + x) * 4 + 3] ?? 0) > 80)
+            return { x, y };
+        }
+      throw new Error("No visible text pixel");
+    });
+    await drag(textBox.x + ink.x, textBox.y + ink.y, 10, 0);
+    assert.equal(await page.getByLabel("X mm").inputValue(), "18");
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    assert.equal(await page.getByLabel("X mm").inputValue(), "13");
+    await page.getByRole("button", { name: "Redo", exact: true }).click();
+    assert.equal(await page.getByLabel("X mm").inputValue(), "18");
+
     await page.getByRole("button", { name: "Back", exact: true }).click();
     assert.ok(await page.getByText("A blank canvas awaits.").isVisible());
     await page.getByRole("button", { name: /Rectangle/ }).click();
@@ -145,6 +199,100 @@ test("playground browser workflows on desktop and mobile", async (t) => {
     await page.getByLabel("Fill color").fill("#375f3d");
     await page.getByRole("button", { name: "Apply changes" }).click();
     assert.equal(await page.getByLabel("X mm").inputValue(), "25");
+    // Gestures use one final command: multiple intermediate moves create one undo entry.
+    await surface.scrollIntoViewIfNeeded();
+    let box = await canvas.boundingBox();
+    assert.ok(box);
+    await drag(box.x + 90, box.y + 70, 10, 0);
+    assert.equal(await page.getByLabel("X mm").inputValue(), "30");
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    assert.equal(await page.getByLabel("X mm").inputValue(), "25");
+    await page.getByRole("button", { name: "Redo", exact: true }).click();
+    assert.equal(await page.getByLabel("X mm").inputValue(), "30");
+    await surface.scrollIntoViewIfNeeded();
+    let handle = page.getByRole("button", { name: "Resize selected object" });
+    let handleBox = await handle.boundingBox();
+    assert.ok(handleBox);
+    await drag(
+      handleBox.x + handleBox.width / 2,
+      handleBox.y + handleBox.height / 2,
+      10,
+      10,
+    );
+    assert.equal(await page.getByLabel("Width mm").inputValue(), "55");
+    assert.equal(await page.getByLabel("Height mm").inputValue(), "35");
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    assert.equal(await page.getByLabel("Width mm").inputValue(), "50");
+    await page.getByRole("button", { name: "Redo", exact: true }).click();
+    assert.equal(await page.getByLabel("Width mm").inputValue(), "55");
+    await handle.focus();
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await page.getByLabel("Width mm").inputValue(), "56");
+    await page.getByLabel("Rotation degrees").fill("90");
+    await page.getByRole("button", { name: "Apply changes" }).click();
+    await surface.scrollIntoViewIfNeeded();
+    handle = page.getByRole("button", { name: "Resize selected object" });
+    handleBox = await handle.boundingBox();
+    assert.ok(handleBox);
+    await drag(
+      handleBox.x + handleBox.width / 2,
+      handleBox.y + handleBox.height / 2,
+      0,
+      10,
+    );
+    assert.equal(await page.getByLabel("Width mm").inputValue(), "61");
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    assert.equal(await page.getByLabel("Width mm").inputValue(), "56");
+    // A gesture beyond printable bounds is rejected and must not change the document.
+    await surface.scrollIntoViewIfNeeded();
+    box = await canvas.boundingBox();
+    assert.ok(box);
+    const oldX = await page.getByLabel("X mm").inputValue();
+    await drag(box.x + 100, box.y + 75, -110, 0);
+    assert.equal(await page.getByLabel("X mm").inputValue(), oldX);
+    assert.ok(await page.getByRole("alert").isVisible());
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    assert.equal(await page.getByLabel("Rotation degrees").inputValue(), "0");
+    await page.getByRole("button", { name: "Redo", exact: true }).click();
+    assert.equal(await page.getByLabel("Rotation degrees").inputValue(), "90");
+    if (!spec.mobile) {
+      await surface.scrollIntoViewIfNeeded();
+      box = await canvas.boundingBox();
+      assert.ok(box);
+      await page.mouse.move(box.x + 100, box.y + 75);
+      await page.mouse.down();
+      await page.mouse.move(box.x + 110, box.y + 75);
+      await page.keyboard.press("Escape");
+      await page.mouse.up();
+      assert.equal(await page.getByLabel("X mm").inputValue(), oldX);
+    }
+    await surface.scrollIntoViewIfNeeded();
+    handleBox = await handle.boundingBox();
+    assert.ok(handleBox);
+    const oldHeight = await page.getByLabel("Height mm").inputValue();
+    await drag(
+      handleBox.x + handleBox.width / 2,
+      handleBox.y + handleBox.height / 2,
+      -100,
+      0,
+    );
+    assert.equal(await page.getByLabel("Height mm").inputValue(), oldHeight);
+    assert.ok(await page.getByRole("alert").isVisible());
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    assert.equal(await page.getByLabel("Rotation degrees").inputValue(), "0");
+    await page.getByRole("button", { name: "Redo", exact: true }).click();
+    assert.equal(await page.getByLabel("Rotation degrees").inputValue(), "90");
+    if (!spec.mobile) {
+      await surface.scrollIntoViewIfNeeded();
+      box = await canvas.boundingBox();
+      assert.ok(box);
+      await page.mouse.move(box.x + 100, box.y + 75);
+      await page.mouse.down();
+      await page.mouse.move(box.x + 110, box.y + 75);
+      await surface.dispatchEvent("pointercancel", { pointerId: 1 });
+      await page.mouse.up();
+      assert.equal(await page.getByLabel("X mm").inputValue(), oldX);
+    }
     const violations = (await new AxeBuilder({ page }).analyze()).violations;
     assert.deepEqual(
       violations.map((v) => ({

@@ -23,3 +23,5 @@ This is one engine and two emulated viewports, not real-device, cross-browser or
 - [Playground mobile](playground-mobile.png)
 
 The same browser and system-library limitations described above apply.
+
+The playground screenshots and browser flow also cover mouse and touch-emulated movement, resize, rotation, invalid bounds, undo/redo, Escape cancellation and keyboard alternatives for Issue #21.
