@@ -35,7 +35,7 @@ Milestones are completed by evidence, not by elapsed time. A milestone is not co
 
 ## Milestone 2 — Framework-independent canvas core
 
-**Status:** In progress; initial command engine under review in issue #10. [Canvas-core README](../packages/canvas-core/README.md) and [ADR 0006](architecture/adr/0006-canvas-core-commands.md) document its scope. A reviewed extension registry/interface, broader package-consumer and boundary hardening, and acceptance review remain outstanding; no milestone completion is claimed.
+**Status:** In progress; initial command engine under review in issue #10. [Canvas-core README](../packages/canvas-core/README.md) and [ADR 0006](architecture/adr/0006-canvas-core-commands.md) document its scope. Broader package-consumer and boundary hardening and acceptance review remain outstanding; no milestone completion is claimed. Custom object/primitive registration is deferred to Milestone 3, not a Milestone 2 core deliverable: v1 is a strict union and renderer extensibility must not bypass canonical validation.
 
 - Node-compatible TypeScript package.
 - Editor engine and immutable document state.
@@ -43,7 +43,6 @@ Milestones are completed by evidence, not by elapsed time. A milestone is not co
 - Undo/redo, transaction grouping and rollback.
 - Selection and viewport separated from persistent document.
 - Geometry operations in canonical units.
-- Registry/extension interfaces for custom object types.
 - No DOM/React/Konva/Next/database/auth/AI SDK dependency.
 
 **Exit criteria:** Core tests run in plain Node test environment; package dependency audit proves the boundary; consumers can create/edit/serialize a document without importing UI packages.
@@ -53,7 +52,7 @@ Milestones are completed by evidence, not by elapsed time. A milestone is not co
 - Renderer-neutral render descriptions.
 - Renderer adapter contract.
 - Konva adapter as an implementation, not a core dependency.
-- Custom object/primitive registration.
+- Design and test custom object/primitive registration at the renderer-contract boundary; a new persisted kind first requires a reviewed, versioned `design-types` schema and migration strategy. Renderer registration alone cannot add document kinds or bypass validated core commands.
 - React editor package with replaceable panels, toolbar actions and slots.
 - Responsive desktop/tablet/mobile layouts and accessible interactions.
 

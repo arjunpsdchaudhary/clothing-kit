@@ -54,4 +54,8 @@ ADRs 0001–0005 are accepted as architectural direction; ADR 0006 is proposed. 
 
 ## Design document contract
 
-The initial implemented v1 contract and its coordinate, precision, validation and migration rules are documented in [design-document.md](design-document.md). Milestone 1 remains under review.
+The initial implemented v1 contract and its coordinate, precision, validation and migration rules are documented in [design-document.md](design-document.md). Milestone 1 is complete: [PR #9](https://github.com/arjunpsdchaudhary/clothing-kit/pull/9) was merged and [PR CI run #15](https://github.com/arjunpsdchaudhary/clothing-kit/actions/runs/49093612283) and [post-merge CI run #16](https://github.com/arjunpsdchaudhary/clothing-kit/actions/runs/49093852311) passed.
+
+## Extension responsibility
+
+Milestone 3 will design and test renderer-contract registration for custom object/primitive representations. This is not a Milestone 2 `canvas-core` registry: rendering extensions belong at the renderer boundary, while core owns validated commands and state. The v1 document is a strict union; a new persisted kind requires a separately reviewed, versioned `design-types` contract and migration strategy before core can accept it. A renderer registration alone cannot add document kinds or bypass validation, and any future core-level semantics require separate review. No opaque custom payloads or extension APIs are introduced here.
