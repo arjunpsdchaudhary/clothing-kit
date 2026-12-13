@@ -159,19 +159,54 @@ export function Editor({
     ready.current = false;
     try {
       const current = engine.snapshot();
-      adapter.current.render(
-        projectDesign(current.document, {
-          surfaceId,
-          pixelsPerMm,
-          viewport: current.viewport,
-          selection: current.selection,
-        }),
-      );
+      const projection = projectDesign(current.document, {
+        surfaceId,
+        pixelsPerMm,
+        viewport: current.viewport,
+        selection: current.selection,
+      });
+      // Project the validated canonical document first. Only the renderer's
+      // detached projection is modified; out-of-bounds previews are clipped by
+      // the renderer and still must pass the engine's validation on release.
+      const active = gesture.current;
+      if (
+        preview &&
+        active &&
+        active.engine === engine &&
+        active.surfaceId === surfaceId &&
+        active.pixelsPerMm === pixelsPerMm &&
+        active.document === JSON.stringify(current.document) &&
+        active.viewport === JSON.stringify(current.viewport) &&
+        current.selection.length === 1 &&
+        current.selection[0] === preview.id
+      ) {
+        const object = projection.objects.find(
+          (item) => item.id === preview.id,
+        );
+        if (object) {
+          object.frame = { ...preview.frame };
+          object.primitives = object.primitives.map((primitive) =>
+            primitive.kind === "rectangle" ||
+            primitive.kind === "ellipse" ||
+            primitive.kind === "text"
+              ? {
+                  ...primitive,
+                  bounds: {
+                    ...primitive.bounds,
+                    width: preview.frame.width,
+                    height: preview.frame.height,
+                  },
+                }
+              : primitive,
+          );
+        }
+      }
+      adapter.current.render(projection);
       ready.current = true;
     } catch (reason) {
       fail(reason);
     }
-  }, [engine, createRenderer, surfaceId, pixelsPerMm, revision, tick]);
+  }, [engine, createRenderer, surfaceId, pixelsPerMm, revision, tick, preview]);
   useEffect(() => {
     gesture.current = null;
     setPreview(null);
@@ -288,7 +323,7 @@ export function Editor({
             id: next.id,
             element: next,
           });
-      } else if (moved) setPreview(next);
+      } else setPreview(moved ? next : null);
     } catch (reason) {
       cancel();
       fail(reason);

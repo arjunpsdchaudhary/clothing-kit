@@ -199,6 +199,181 @@ test("playground browser workflows on desktop and mobile", async (t) => {
     await page.getByLabel("Fill color").fill("#375f3d");
     await page.getByRole("button", { name: "Apply changes" }).click();
     assert.equal(await page.getByLabel("X mm").inputValue(), "25");
+    // Inspect the rendered canvas while the pointer is still down, not the DOM outline.
+    const pixels = async () => {
+      await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+      );
+      return canvas.evaluate((node) => {
+        if (!(node instanceof HTMLCanvasElement))
+          throw new Error("Expected canvas");
+        const ctx = node.getContext("2d");
+        if (!ctx) throw new Error("Missing context");
+        const image = ctx.getImageData(0, 0, node.width, node.height);
+        let left = node.width,
+          top = node.height,
+          right = -1,
+          bottom = -1;
+        for (let y = 0; y < node.height; y++)
+          for (let x = 0; x < node.width; x++) {
+            const i = (y * node.width + x) * 4;
+            if ((image.data[i + 3] ?? 0) > 200) {
+              left = Math.min(left, x);
+              right = Math.max(right, x);
+              top = Math.min(top, y);
+              bottom = Math.max(bottom, y);
+            }
+          }
+        return { left, top, right, bottom };
+      });
+    };
+    const client = spec.mobile ? await context.newCDPSession(page) : null;
+    /** @param {number} x @param {number} y */
+    const start = async (x, y) => {
+      if (client)
+        await client.send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints: [{ x, y }],
+        });
+      else {
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+      }
+    };
+    /** @param {number} x @param {number} y */
+    const move = async (x, y) => {
+      if (client)
+        await client.send("Input.dispatchTouchEvent", {
+          type: "touchMove",
+          touchPoints: [{ x, y }],
+        });
+      else await page.mouse.move(x, y);
+    };
+    const end = async () => {
+      if (client)
+        await client.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+      else await page.mouse.up();
+    };
+    await surface.scrollIntoViewIfNeeded();
+    const initialBox = await canvas.boundingBox();
+    assert.ok(initialBox);
+    const original = await pixels();
+    await start(initialBox.x + 90, initialBox.y + 70);
+    await move(initialBox.x + 100, initialBox.y + 70);
+    const halfway = await pixels();
+    assert.equal(halfway.left, original.left + 10);
+    assert.equal(await page.getByLabel("X mm").inputValue(), "25");
+    await move(initialBox.x + 110, initialBox.y + 70);
+    const dragged = await pixels();
+    assert.equal(dragged.left, original.left + 20);
+    await end();
+    assert.deepEqual(await pixels(), dragged);
+    assert.equal(await page.getByLabel("X mm").inputValue(), "35");
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    assert.deepEqual(await pixels(), original);
+    await page.getByRole("button", { name: "Redo", exact: true }).click();
+    assert.deepEqual(await pixels(), dragged);
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    await surface.scrollIntoViewIfNeeded();
+    const resizeControl = page.getByRole("button", {
+      name: "Resize selected object",
+    });
+    const resizeBox = await resizeControl.boundingBox();
+    assert.ok(resizeBox);
+    const rx = resizeBox.x + resizeBox.width / 2,
+      ry = resizeBox.y + resizeBox.height / 2;
+    await start(rx, ry);
+    await move(rx + 10, ry + 10);
+    const resized = await pixels();
+    assert.equal(resized.right, original.right + 10);
+    assert.equal(resized.bottom, original.bottom + 10);
+    assert.equal(await page.getByLabel("Width mm").inputValue(), "50");
+    await end();
+    assert.deepEqual(await pixels(), resized);
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    assert.deepEqual(await pixels(), original);
+    await page.getByRole("button", { name: "Redo", exact: true }).click();
+    assert.deepEqual(await pixels(), resized);
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    await surface.scrollIntoViewIfNeeded();
+    const cancelBox = await canvas.boundingBox();
+    assert.ok(cancelBox);
+    await start(cancelBox.x + 90, cancelBox.y + 70);
+    await move(cancelBox.x + 100, cancelBox.y + 70);
+    assert.notDeepEqual(await pixels(), original);
+    await page.keyboard.press("Escape");
+    assert.deepEqual(await pixels(), original);
+    await end();
+    await start(cancelBox.x + 90, cancelBox.y + 70);
+    await move(cancelBox.x + 100, cancelBox.y + 70);
+    assert.notDeepEqual(await pixels(), original);
+    if (client)
+      await client.send("Input.dispatchTouchEvent", {
+        type: "touchCancel",
+        touchPoints: [],
+      });
+    else {
+      await surface.dispatchEvent("pointercancel", { pointerId: 1 });
+      await end();
+    }
+    assert.deepEqual(await pixels(), original);
+    await start(cancelBox.x + 90, cancelBox.y + 70);
+    await move(cancelBox.x - 20, cancelBox.y + 70);
+    assert.notDeepEqual(await pixels(), original);
+    await end();
+    assert.deepEqual(await pixels(), original);
+    assert.ok(await page.getByRole("alert").isVisible());
+    assert.equal(await page.getByLabel("X mm").inputValue(), "25");
+    await surface.scrollIntoViewIfNeeded();
+    const cancelResizeBox = await resizeControl.boundingBox();
+    assert.ok(cancelResizeBox);
+    const cx = cancelResizeBox.x + cancelResizeBox.width / 2,
+      cy = cancelResizeBox.y + cancelResizeBox.height / 2;
+    await start(cx, cy);
+    await move(cx + 10, cy + 10);
+    assert.notDeepEqual(await pixels(), original);
+    await page.keyboard.press("Escape");
+    assert.deepEqual(await pixels(), original);
+    await end();
+    await start(cx, cy);
+    await move(cx + 10, cy + 10);
+    assert.notDeepEqual(await pixels(), original);
+    if (client)
+      await client.send("Input.dispatchTouchEvent", {
+        type: "touchCancel",
+        touchPoints: [],
+      });
+    else {
+      await resizeControl.dispatchEvent("pointercancel", { pointerId: 1 });
+      await end();
+    }
+    assert.deepEqual(await pixels(), original);
+    await start(cx, cy);
+    await move(cx + 160, cy + 10);
+    assert.notDeepEqual(await pixels(), original);
+    await end();
+    assert.deepEqual(await pixels(), original);
+    assert.ok(await page.getByRole("alert").isVisible());
+    if (!client) {
+      await start(cx, cy);
+      await move(cx + 10, cy + 10);
+      assert.notDeepEqual(await pixels(), original);
+      await resizeControl.dispatchEvent("lostpointercapture", { pointerId: 1 });
+      await end();
+      assert.deepEqual(await pixels(), original);
+    }
+    // Redo survives the cancelled and rejected gestures.
+    await page.getByRole("button", { name: "Redo", exact: true }).click();
+    assert.deepEqual(await pixels(), resized);
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    assert.deepEqual(await pixels(), original);
+    await client?.detach();
     // Gestures use one final command: multiple intermediate moves create one undo entry.
     await surface.scrollIntoViewIfNeeded();
     let box = await canvas.boundingBox();

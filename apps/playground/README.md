@@ -8,4 +8,4 @@ The app consumes public `design-types`, `canvas-core`, `editor-react`, and `rend
 
 `tests/playground.test.mjs` runs actual built-app workflows on desktop and touch-emulated mobile Chromium, checks page overflow and automated axe results, and can write screenshots with `PLAYGROUND_SCREENSHOTS_DIR=docs/evidence`. See [evidence](../../docs/evidence/README.md). These checks are not physical-device, screen-reader, full accessibility or cross-browser certification.
 
-Direct gestures preview a frame and commit one validated command on release; Escape or pointer cancellation discards the preview, and invalid bounds are rejected. Resizing uses 1 mm minimum dimensions and keeps the rotated top-left fixed; see the [editor geometry rules](../../packages/editor-react/README.md#gesture-geometry-and-history).
+Direct gestures preview the artwork and frame and commit one validated command on release; Escape or pointer cancellation discards the preview, and invalid bounds are rejected. Resizing uses 1 mm minimum dimensions and keeps the rotated top-left fixed; see the [editor geometry rules](../../packages/editor-react/README.md#gesture-geometry-and-history).
