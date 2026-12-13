@@ -51,7 +51,10 @@ export class KonvaRenderer implements RendererAdapter {
         y: projection.viewport.y,
         scaleX: scale,
         scaleY: scale,
-        clip: projection.clip,
+        clipX: projection.clip.x,
+        clipY: projection.clip.y,
+        clipWidth: projection.clip.width,
+        clipHeight: projection.clip.height,
       });
       layer.add(root);
       for (const object of projection.objects)
@@ -74,7 +77,10 @@ export class KonvaRenderer implements RendererAdapter {
       offsetX: frame.width / 2,
       offsetY: frame.height / 2,
       rotation: object.rotation,
-      clip: { x: 0, y: 0, width: frame.width, height: frame.height },
+      clipX: 0,
+      clipY: 0,
+      clipWidth: frame.width,
+      clipHeight: frame.height,
       name: "clothing-kit-object",
     });
     group.setAttr("clothingKitId", object.id);
