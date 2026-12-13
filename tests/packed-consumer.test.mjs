@@ -152,6 +152,12 @@ test("npm-packed ESM and declarations work in an offline external consumer with 
   const design = json(join(designDir, "package.json"));
   const core = json(join(coreDir, "package.json"));
   const zod = json(join(zodDir, "package.json"));
+  assert.equal(core.name, "@clothing-kit/canvas-core");
+  assert.equal(core.version, "0.1.0");
+  assert.equal(design.name, "@clothing-kit/design-types");
+  assert.equal(design.version, "0.1.0");
+  assert.equal(zod.name, "zod");
+  assert.equal(zod.version, "4.6.7");
   assert.deepEqual(core.dependencies, {
     "@clothing-kit/design-types": "0.1.0",
   });
@@ -161,6 +167,7 @@ test("npm-packed ESM and declarations work in an offline external consumer with 
     assert.deepEqual(manifest.optionalDependencies ?? {}, {});
     assert.deepEqual(manifest.peerDependencies ?? {}, {});
     assert.deepEqual(manifest.bundledDependencies ?? [], []);
+    assert.deepEqual(manifest.bundleDependencies ?? [], []);
   }
   for (const [dir, manifest, allowed] of [
     [designDir, design, ["zod"]],

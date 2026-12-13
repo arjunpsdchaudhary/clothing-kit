@@ -44,13 +44,13 @@ export function importsIn(file) {
     if (
       ts.isImportTypeNode(node) &&
       ts.isLiteralTypeNode(node.argument) &&
-      ts.isStringLiteral(node.argument.literal)
+      ts.isStringLiteralLike(node.argument.literal)
     )
       found.push(node.argument.literal.text);
     if (
       (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
       node.moduleSpecifier &&
-      ts.isStringLiteral(node.moduleSpecifier)
+      ts.isStringLiteralLike(node.moduleSpecifier)
     )
       found.push(node.moduleSpecifier.text);
     if (
@@ -59,7 +59,7 @@ export function importsIn(file) {
         (ts.isIdentifier(node.expression) &&
           node.expression.text === "require")) &&
       node.arguments.length &&
-      ts.isStringLiteral(node.arguments[0])
+      ts.isStringLiteralLike(node.arguments[0])
     )
       found.push(node.arguments[0].text);
     ts.forEachChild(node, visit);

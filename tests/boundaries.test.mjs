@@ -69,6 +69,7 @@ test("literal dynamic, require, export and TypeScript import types obey the same
     import("react"); require("konva");
     type B = import("next").Item;
     import("undeclared-package");
+    import(\`react-dom\`);
     export type { Item };
   `,
   );
@@ -80,6 +81,7 @@ test("literal dynamic, require, export and TypeScript import types obey the same
   assert.match(errors, /forbidden core import react/);
   assert.match(errors, /forbidden core import konva/);
   assert.match(errors, /forbidden core import next/);
+  assert.match(errors, /forbidden core import react-dom/);
   assert.match(errors, /undeclared import undeclared-package/);
 });
 
