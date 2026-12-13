@@ -8,7 +8,7 @@ On Linux x64, Node 22/npm 10, `npm ci` then `npm test` builds the packages and r
 BROWSER_SCREENSHOTS_DIR=docs/evidence node --test tests/browser.test.mjs
 ```
 
-The pinned `@sparticuz/chromium` binary requires NSS and NSPR shared libraries (for example Debian `libnss3` and `libnspr4`). It is installed via npm; the test does not download a browser. The harness runs headless Chromium 143 on a 1280×800 desktop viewport and a 320×720 touch-emulated mobile viewport. It checks page overflow, actual canvas and stage width/height, host stage resizing, keyboard focus and its visible outline, object selection, arrow-key editing, keyboard undo/redo, touch-emulated selection/clearing on the Konva canvas, and axe automated accessibility checks in unselected and selected states. Screenshots were captured after these interactions:
+The pinned `@sparticuz/chromium` binary requires NSS and NSPR shared libraries (for example Debian `libnss3` and `libnspr4`). It is installed via npm; the test does not download a browser. The harness runs headless Chromium 143 on a 1280×800 desktop viewport and a 320×720 touch-emulated mobile viewport. It checks page overflow, actual canvas and stage width/height, host stage resizing, keyboard focus and its visible outline, object selection, modifier multi-selection, marquee selection, group movement with live artwork tracking, pointer rotation with 15° snapping, snap guides, zoom/fit/reset and pan without moving artwork, Escape/pointer-cancel rollback, keyboard movement and Ctrl+A selection, and axe automated accessibility checks in unselected and selected states. Screenshots were captured after these interactions:
 
 - [Desktop](editor-desktop.png)
 - [Mobile](editor-mobile.png)
@@ -24,4 +24,4 @@ This is one engine and two emulated viewports, not real-device, cross-browser or
 
 The same browser and system-library limitations described above apply.
 
-The playground screenshots and browser flow also cover mouse and touch-emulated movement, resize, rotation, invalid bounds, undo/redo, Escape cancellation and keyboard alternatives for Issue #21.
+The playground screenshots and browser flow also cover mouse and touch-emulated movement, resize, rotation, invalid bounds, undo/redo, Escape cancellation and keyboard alternatives for Issue #21, and multi-object group selection, group move, 15° group rotation, marquee selection, zoom/fit/reset and snapping guides for Issue #23.

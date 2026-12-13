@@ -552,3 +552,81 @@ footer,
   height: 42px;
   padding: 4px;
 }
+.group-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+.group-actions .secondary {
+  min-height: 44px;
+  border-radius: 8px;
+  border: 0;
+  font-size: 11px;
+  font-weight: 700;
+}
+.rotate-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.rotate-row .tool {
+  min-height: 44px;
+}
+.group-actions .danger {
+  grid-column: 1 / -1;
+  min-height: 40px;
+}
+[aria-label="Viewport controls"] {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #edf0e9;
+  margin-bottom: 20px;
+}
+[aria-label="Viewport controls"] button {
+  border: 1px solid #e8ebe3;
+  border-radius: 8px;
+  background: #fff;
+  color: #394437;
+  font-size: 12px;
+  font-weight: 700;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+}
+[aria-label="Viewport controls"] button[aria-pressed="true"] {
+  background: #375f3d;
+  border-color: #375f3d;
+  color: #fff;
+}
+[aria-label="Zoom level"] {
+  font-size: 12px;
+  font-weight: 700;
+  color: #4e5c49;
+}
+[aria-label="Zoom level"]::before {
+  content: "ZOOM ";
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: #7b8773;
+}
+@media (max-width: 700px) {
+  .workspace [role="application"] {
+    min-height: 300px !important;
+  }
+  [aria-label="Viewport controls"] button {
+    flex: 1 1 auto;
+    min-width: 46px;
+    padding: 0 6px;
+  }
+  .group-actions .secondary,
+  .rotate-row .tool {
+    min-height: 48px;
+  }
+  .object {
+    min-height: 60px;
+  }
+}

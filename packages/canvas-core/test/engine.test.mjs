@@ -292,6 +292,117 @@ test("millimetre translation respects precision and rotated printable bounds", (
   assert.equal(engine.snapshot().document.elements[0].frame.x, 10.001);
 });
 
+test("absolute rotation is serializable, normalized and validated atomically", () => {
+  const engine = createCanvasEngine(doc());
+  engine.execute(add());
+  assert.deepEqual(
+    parseCanvasCommand({ type: "element.rotate", id: "shape", rotation: 45 }),
+    { type: "element.rotate", id: "shape", rotation: 45 },
+  );
+  assert.equal(
+    engine.execute({ type: "element.rotate", id: "shape", rotation: 450 }),
+    true,
+  );
+  assert.equal(engine.snapshot().document.elements[0].rotation, 90);
+  engine.execute({ type: "element.rotate", id: "shape", rotation: -90 });
+  assert.equal(engine.snapshot().document.elements[0].rotation, 270);
+  engine.execute({ type: "element.rotate", id: "shape", rotation: 359.99 });
+  assert.equal(engine.snapshot().document.elements[0].rotation, 359.99);
+  engine.execute({ type: "element.rotate", id: "shape", rotation: 360 });
+  assert.equal(engine.snapshot().document.elements[0].rotation, 0);
+  engine.execute({ type: "element.rotate", id: "shape", rotation: 45.56 });
+  assert.equal(engine.snapshot().document.elements[0].rotation, 45.56);
+  const before = engine.snapshot();
+  for (const rotation of [-0.001, 45.555, 0.0001])
+    checkError(
+      () => engine.execute({ type: "element.rotate", id: "shape", rotation }),
+      "INVALID_COMMAND",
+    );
+  checkError(
+    () =>
+      engine.execute({ type: "element.rotate", id: "shape", rotation: NaN }),
+    "INVALID_JSON",
+  );
+  checkError(
+    () =>
+      engine.execute({
+        type: "element.rotate",
+        id: "shape",
+        rotation: Infinity,
+      }),
+    "INVALID_JSON",
+  );
+  checkError(
+    () =>
+      engine.execute({ type: "element.rotate", id: "shape", rotation: "45" }),
+    "INVALID_COMMAND",
+  );
+  checkError(
+    () =>
+      engine.execute({
+        type: "element.rotate",
+        id: "shape",
+        rotation: 45,
+        extra: true,
+      }),
+    "INVALID_COMMAND",
+  );
+  checkError(
+    () =>
+      engine.execute({ type: "element.rotate", id: "missing", rotation: 45 }),
+    "NOT_FOUND",
+  );
+  assert.deepEqual(engine.snapshot(), before);
+  // A rotation that pushes the rotated frame out of the printable area fails
+  // atomically and never touches history.
+  engine.execute({
+    type: "element.replace",
+    id: "shape",
+    element: {
+      ...shape(),
+      frame: { x: 0, y: 0, width: 90, height: 100 },
+      rotation: 0,
+    },
+  });
+  const tilted = engine.snapshot();
+  checkError(
+    () => engine.execute({ type: "element.rotate", id: "shape", rotation: 90 }),
+    "INVALID_DOCUMENT",
+  );
+  assert.deepEqual(engine.snapshot(), tilted);
+  assert.equal(engine.undo(), true);
+  assert.deepEqual(engine.snapshot().document.elements[0].frame, {
+    x: 10,
+    y: 10,
+    width: 20,
+    height: 10,
+  });
+  assert.equal(engine.snapshot().document.elements[0].rotation, 45.56);
+});
+
+test("replaceSelection swaps a whole selection atomically without touching history", () => {
+  const engine = createCanvasEngine(doc());
+  engine.execute(add(shape()));
+  engine.execute(add(shape("second")));
+  engine.setSelection(["shape"]);
+  const before = engine.snapshot();
+  engine.replaceSelection(["shape", "second"]);
+  assert.deepEqual(engine.snapshot().selection, ["shape", "second"]);
+  assert.equal(engine.snapshot().canUndo, true);
+  engine.replaceSelection([]);
+  assert.deepEqual(engine.snapshot().selection, []);
+  checkError(
+    () => engine.replaceSelection(["second", "absent"]),
+    "INVALID_TRANSIENT",
+  );
+  assert.deepEqual(engine.snapshot().selection, []);
+  assert.deepEqual(
+    engine.snapshot().document,
+    before.document,
+    "selection changes never enter the document",
+  );
+});
+
 test("runtime transitive dependency tree is limited and emitted import is headless", () => {
   const tree = JSON.parse(
     execFileSync(

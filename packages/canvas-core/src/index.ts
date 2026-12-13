@@ -9,7 +9,8 @@ export type CanvasCommand =
   | { type: "element.add"; element: DesignElement }
   | { type: "element.replace"; id: string; element: DesignElement }
   | { type: "element.remove"; id: string }
-  | { type: "element.translate"; id: string; dx: number; dy: number };
+  | { type: "element.translate"; id: string; dx: number; dy: number }
+  | { type: "element.rotate"; id: string; rotation: number };
 
 export interface CanvasIssue {
   path: (string | number)[];
@@ -128,6 +129,22 @@ function validDelta(value: unknown): value is number {
     Number(value.toFixed(3)) === value
   );
 }
+/** Absolute rotations use hundredth-of-a-degree precision. */
+function validRotation(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isFinite(value) &&
+    !Object.is(value, -0) &&
+    Math.abs(value) <= 1_000_000 &&
+    Math.round(value * 100) / 100 === value
+  );
+}
+/** Normalize an angle to [0, 360) at hundredth-of-a-degree precision. */
+function normalizeRotation(value: number): number {
+  const wrapped = Math.round(value * 100) / 100;
+  const bounded = ((wrapped % 360) + 360) % 360;
+  return Number(bounded.toFixed(2));
+}
 
 function validateElement(input: unknown): void {
   const result = designDocumentSchema.shape.elements.element.safeParse(input);
@@ -149,6 +166,7 @@ function validateElement(input: unknown): void {
 
 /** Parse a command without accepting silently dropped JSON fields. Document-dependent validation happens on execution. */
 export function parseCanvasCommand(input: unknown): CanvasCommand {
+  // Rotation input is finite JSON; normalize after the shape checks below.
   assertJson(input);
   if (!record(input) || typeof input.type !== "string")
     return invalidCommand("Expected a command object with type", ["type"]);
@@ -193,6 +211,17 @@ export function parseCanvasCommand(input: unknown): CanvasCommand {
           "element.translate requires id and finite mm deltas with at most three decimal places",
         );
       return cloneJson(input) as CanvasCommand;
+    case "element.rotate":
+      if (
+        !exactKeys(input, ["type", "id", "rotation"]) ||
+        typeof input.id !== "string" ||
+        !input.id ||
+        !validRotation(input.rotation)
+      )
+        return invalidCommand(
+          "element.rotate requires id and a finite absolute rotation with at most two decimal places",
+        );
+      return { type: "element.rotate", id: input.id, rotation: input.rotation };
     default:
       return invalidCommand(`Unknown command type: ${input.type}`, ["type"]);
   }
@@ -228,6 +257,8 @@ function apply(
         (Math.round(current.frame.y * 1000) + Math.round(command.dy * 1000)) /
         1000;
     }
+    if (command.type === "element.rotate")
+      current.rotation = normalizeRotation(command.rotation);
   }
   return validateDocument(next);
 }
@@ -338,6 +369,15 @@ export class CanvasEngine {
         "Selection must contain unique existing element IDs",
       );
     this.#selection = [...input] as string[];
+  }
+
+  /**
+   * Replace a whole selection as one validated transient change. Unlike
+   * `setSelection`, this cannot half-apply a modifier gesture (for example a
+   * toggle whose removal and addition straddle a stale ID list).
+   */
+  replaceSelection(input: unknown): void {
+    this.setSelection(input);
   }
 
   setViewport(input: unknown): void {

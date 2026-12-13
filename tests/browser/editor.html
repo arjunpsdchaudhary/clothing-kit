@@ -28,8 +28,23 @@
         display: block;
         margin-top: 12px;
       }
-      output::before {
+      output[aria-label="Object count"]::before {
+        content: "Objects: ";
+      }
+      output[aria-label="Selection"]::before {
+        content: "Selection: ";
+      }
+      output[aria-label="Object x position"]::before {
         content: "Object x (mm): ";
+      }
+      output[aria-label="Object y position"]::before {
+        content: "Object y (mm): ";
+      }
+      output[aria-label="Object rotation"]::before {
+        content: "Object rotation: ";
+      }
+      output[aria-label="Viewport zoom"]::before {
+        content: "Zoom: ";
       }
     </style>
   </head>

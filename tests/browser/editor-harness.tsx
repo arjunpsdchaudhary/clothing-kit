@@ -27,9 +27,20 @@ const engine = createCanvasEngine({
       layerId: "layer",
       kind: "shape",
       shape: "rectangle",
-      frame: { x: 30, y: 30, width: 30, height: 30 },
+      frame: { x: 20, y: 40, width: 30, height: 30 },
       rotation: 0,
       fill: "#1c5cbdff",
+    },
+    {
+      id: "text",
+      layerId: "layer",
+      kind: "text",
+      text: "HELLO",
+      fontFamily: "Arial",
+      fontSizeMm: 8,
+      frame: { x: 60, y: 20, width: 30, height: 20 },
+      rotation: 0,
+      fill: "#c4552dff",
     },
   ],
 });
@@ -73,9 +84,20 @@ function Harness() {
         pixelsPerMm={2}
         onChange={setSnapshot}
       />
+      <output aria-label="Object count">
+        {snapshot.document.elements.length}
+      </output>
+      <output aria-label="Selection">{snapshot.selection.join(",")}</output>
       <output aria-label="Object x position">
         {snapshot.document.elements[0]?.frame.x ?? "removed"}
       </output>
+      <output aria-label="Object y position">
+        {snapshot.document.elements[0]?.frame.y ?? "removed"}
+      </output>
+      <output aria-label="Object rotation">
+        {snapshot.document.elements[0]?.rotation ?? "removed"}
+      </output>
+      <output aria-label="Viewport zoom">{snapshot.viewport.zoom}</output>
     </main>
   );
 }
