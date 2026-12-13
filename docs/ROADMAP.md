@@ -4,18 +4,18 @@ Milestones are completed by evidence, not by elapsed time. A milestone is not co
 
 ## Milestone 0 — Product and repository foundation
 
-**Status:** In progress
+**Status:** Complete (foundation scope)
 
 - [x] Establish project purpose and package adoption levels.
 - [x] Define agent and contributor workflow.
 - [x] Establish roadmap and architecture documentation locations.
-- [ ] Complete reference-project audit of `canvas-studio` (including full UI and test review).
-- [ ] Approve [package map and dependency graph](architecture/OVERVIEW.md). Proposed for review; no approval recorded.
-- [ ] Approve [initial ADRs](architecture/OVERVIEW.md#decisions-and-further-work). Proposed for review; no approval recorded.
-- [x] Establish [workspace and CI conventions](TOOLING.md) for formatting, linting, typecheck, tests, builds and boundary checks. Package-specific checks remain to be added when packages exist; remote CI must run.
+- [x] Complete and document the source-level reference audit and available runtime/visual verification; record remaining coverage gaps as deferred QA.
+- [x] Approve [package map and dependency graph](architecture/OVERVIEW.md) (owner approval recorded 2026-12-13).
+- [x] Approve [initial ADRs](architecture/OVERVIEW.md#decisions-and-further-work) (ADRs 0001–0005 accepted 2026-12-13).
+- [x] Establish [workspace and CI conventions](TOOLING.md) for formatting, linting, typecheck, tests, builds and boundary checks. Package-specific checks remain to be added when packages exist; post-merge GitHub Actions CI passed for merge commit `d833ae2`.
 - [x] Establish [release/versioning conventions](RELEASING.md); publication remains blocked on license, ownership and package readiness.
 
-**Evidence and remaining limitations:** The [reference audit](reference-audits/canvas-studio.md) records source inspection and partial runtime/visual verification (PR #5); full UI, accessibility, real-device and integration review remains incomplete, and reference lint and an unconfigured build failed. This foundation PR proposes the map/ADRs and adds checks; review and approval remain outstanding. There are no implementation packages yet, so package build and package dependency checks skip rather than prove package behavior. Remote CI and release readiness are not established merely by local checks.
+**Evidence and remaining limitations:** The [reference audit](reference-audits/canvas-studio.md) records source inspection and partial runtime/visual verification (PR #5). Reference lint reported 24 errors and one warning; the build passed only with a dummy `DATABASE_URL`, not a real database. Visual screenshots were temporary, not retained artifacts. Real-device accessibility, complete keyboard/touch coverage, export fidelity, live database and remote AI integration remain unverified and are deferred to the relevant implementation/QA milestones. The owner approved the package map and ADRs on 2026-12-13. PR #6 established tooling; post-merge GitHub Actions CI passed on `d833ae2`. There are no implementation packages yet, so package-specific build and dependency checks skip rather than prove package behavior. Release readiness remains blocked on license, ownership and package readiness.
 
 **Exit criteria:** A developer can understand the product, its package layers, boundaries, milestone process and contribution workflow from repository docs alone. Architecture is approved before foundational code is generated.
 
