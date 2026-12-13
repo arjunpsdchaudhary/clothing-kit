@@ -1,13 +1,138 @@
-# canvas-studio runtime and visual audit
+# Reference audit: canvas-studio
 
 **Status: evidence collected; visual and accessibility coverage remains partial.** This is a reference audit, not an architecture decision or approval. Milestone 0 remains in progress.
 
 ## Scope and environment
 
 - Reference: `arjunpsdchaudhary/canvas-studio`, clean clone of default branch at `1a99174c23903526900c16f715f24141b6da5f12`, 2026-12-13 UTC. Node `v22.22.3`, npm `10.9.8`, Linux; no database, provider keys or Ollama configured. Commands below ran serially from the clone after `npm ci`; no fixes were applied to reference source. Next's build generated a change to `next-env.d.ts` (dev routes import changed to build routes) and TypeScript generated `tsconfig.tsbuildinfo`; these are tool side effects in the temporary clone, not changes committed or pushed to the reference.
-- The requested audit document did not exist on this Clothing Kit branch or in its available local history, so there was no earlier audit text to preserve. This file records the current evidence rather than assuming the missing source audit's conclusions.
+- PR #5 originally found no audit document on its branch. The separate source-level audit from PR #3 is now consolidated below; that inspection did not record an exact reference commit.
 - Browser exercise: standalone Vite with `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=.e2b.app npx vite --host 0.0.0.0`, HTTP 200. The initial attempted `npx vite --host 0.0.0.0 --allowedHosts .e2b.app` exited 1 because Vite's CLI does not support that option; the environment-variable invocation started successfully. Headless Chromium via Playwright, 1x device scale, clean browser contexts; mobile used touch emulation. The standalone Vite version does **not** emulate the Next.js cloud or remote AI routes, per the reference README. It is not evidence that those integrations work.
 - Only the requested audit document is retained in Clothing Kit. Screenshots were captured and inspected at `/tmp/canvas-desktop.png` (1440×900), `/tmp/canvas-tablet.png` (768×1024), and `/tmp/canvas-mobile.png` (390×844). These temporary paths are session-local and are **not durable PR artifacts**; recapture them in a browser for durable visual regression evidence. No screenshots were added because the task restricts changes to this document.
+
+## Source-level architecture and implementation audit
+
+The following source/documentation inspection is preserved from [PR #3](https://github.com/arjunpsdchaudhary/clothing-kit/pull/3) (head `349b05451a70f0fa7e77db90677334d96b5b6870`). It inspected the reference `main` through GitHub repository files; the exact reference commit was not recorded in that audit, so do not assume it matches the later runtime checkout. The recommendations are proposals for review, not approved architecture. This audit does not certify production readiness or recommend copying the reference wholesale.
+
+### 1. Repository shape
+
+The inspected repository contains 87 tracked files across:
+
+- Engine: editor, store, commands, invariants, serialization, layers, geometry and snapping.
+- Shape definitions: rect, circle, line, polygon, star, text, image and stroke.
+- Renderer: Konva primitive registry and primitive implementations.
+- React UI: app composition, toolbar, canvas, inspector, AI panel and hooks.
+- AI: provider interface, OpenAI, Gemini, Ollama and mock implementations, prompt and tool execution.
+- Next.js application routes and PostgreSQL/Drizzle persistence.
+- Six Vitest test files covering engine, AI, purity, registry, serialization and snapping.
+- Documentation for architecture, extending, AI, drawing and snapping.
+
+The project is a combined Next.js application and editor implementation, not yet a clean independently publishable package workspace.
+
+### 2. UI and interaction patterns worth carrying forward
+
+#### Overall workspace
+
+The app composition uses a dark top bar, a narrow vertical tool dock, a central canvas workspace, and a right-side contextual panel. The layout is intentionally restrained: neutral backgrounds, fine borders, small typography, compact controls, and a violet accent for active actions.
+
+The top bar includes document naming/save state, undo/redo, library, save and export. The tool dock groups navigation, creation and drawing actions. The right panel switches between Design, Layers and AI.
+
+#### Canvas
+
+The canvas uses a dotted neutral workspace background, a centered artboard, zoom controls and a small status indicator. The canvas supports select, pan, marquee selection, drawing, erasing, text editing, snapping guides, zoom-to-pointer and fit-to-view.
+
+Temporary pointer interactions (marquee and draft strokes) are kept outside persistent document state. Completed edits enter the editor through public methods.
+
+#### Toolbar and creation
+
+The shape menu groups presets into categories. Text, image upload, drawing and eraser tools are separate actions. Drawing settings appear contextually when a drawing tool is active. Duplicate, delete and grid actions are available as secondary tools.
+
+#### Inspector and layers
+
+The inspector derives type-specific controls from shape definitions instead of hardcoding every shape's properties. It exposes transform, opacity, style, alignment and layer operations. The layer panel includes selection, visibility, lock, reorder and delete controls.
+
+#### Responsive behavior
+
+Source inspection indicates that at narrower widths, the right inspector becomes a bottom sheet with backdrop and close action. Design and AI entry points remain available over the canvas. The top bar hides lower-priority actions and history controls on very small screens. A reduced-motion CSS rule is present; see the runtime spot check below.
+
+This is a useful responsive interaction pattern, but it is not evidence of complete mobile-first parity. Touch target sizes, keyboard alternatives, screen-reader behavior, mobile drawing ergonomics and real-device testing need separate acceptance criteria.
+
+### 3. Engine architecture worth preserving
+
+- One editor/store owns document state; React subscribes to snapshots rather than maintaining a second shape model.
+- Persistent edits flow through editor methods and a command manager.
+- Commands capture before/after state, support undo/redo and can be grouped in transactions.
+- Selection and viewport are treated as non-undoable view state.
+- Shape geometry/style are opaque to the base Shape type; each ShapeTypeDefinition owns bounds, translation, resizing, properties and render description.
+- Definitions are intended to be pure and Node-safe.
+- Shape definitions emit renderer-neutral RenderNode descriptions; a registry maps node kinds to Konva primitives.
+- Shape and renderer primitive registries support extension without changing the main render dispatch.
+- Asset references are queried through shape definitions to prevent removal of referenced assets.
+- Serialization uses a versioned JSON envelope and checks document invariants.
+
+The extension guide provides a concrete custom badge example, including engine definition and renderer primitive registration. This is one of the strongest ideas to retain for developers who want to build their own UI or renderer.
+
+### 4. Test strategy observed
+
+The repository includes Vitest tests for engine behavior, AI execution, definition purity, renderer registry dispatch, serialization and snapping. The purity tests explicitly check Node execution without browser globals and scan shape definition files for forbidden dependencies.
+
+The package manifest has TypeScript, ESLint, Next.js, Vite and Vitest, but the inspected scripts do not include a `test` or `test:run` command. The project should expose a deterministic test script and CI workflow.
+
+**Source-audit limitation:** PR #3 inspected source and configuration only; it did not run tests, lint, typecheck, build, the runtime UI, mobile behavior or actual provider requests. Subsequent runtime evidence and its limitations are reported separately below; it does not make every source-level observation a verified behavior.
+
+### 5. Gaps to address in Clothing Kit
+
+#### Document and print model
+
+- The reference uses a fixed `1200 × 760` artboard and pixel-like geometry.
+- It does not provide a canonical apparel document contract with print surfaces, physical millimetre dimensions, print constraints, bleed/safe zones, or garment-specific metadata.
+- Serialization versioning exists, but a formal migration registry and strongly validated schema boundary are not evident in the inspected implementation.
+- The reference artboard should not become the Clothing Kit persisted geometry model.
+
+#### Package and framework boundaries
+
+- Engine source appears thoughtfully separated from React/Konva, but it resides in a single application source tree.
+- The base document types are TypeScript interfaces and opaque `unknown` geometry/style; Clothing Kit needs a validated, public document schema and a clear extension contract.
+- The repository combines app routes, UI, engine, providers and database dependencies in one project. Clothing Kit must turn the valuable boundaries into independently consumable packages with tested package exports.
+- Consumers should be able to import design-types or canvas-core without installing React, Konva, Next.js, database drivers or AI SDKs.
+
+#### AI architecture
+
+- The reference has three concrete adapters (OpenAI, Gemini, Ollama) and a common `generate` interface.
+- This is a useful starting point, but the common interface mainly covers prompt, document, abort signal, message and tool calls.
+- Provider/model capability discovery, normalized error categories, configurable routing/fallback, quota policy, retry rules, usage accounting and image-generation capabilities are not represented as a complete provider-neutral platform contract.
+- The tool parser performs useful boundary checks, but validation is not a complete schema-validation system for every tool argument.
+- Clothing Kit must keep provider SDKs and credentials outside canvas-core and route all accepted AI edits through validated commands/transactions.
+- A deterministic mock adapter should support playground and CI without requiring API keys.
+
+#### Apparel-specific UX and production
+
+- The reference is a general-purpose graphic editor, not a garment print editor.
+- Clothing Kit needs explicit print-surface selection (for example front/back), print-area dimensions and constraints, print preflight, physical export, and a separate Three.js garment preview.
+- The 2D authoring area must show only the printable surface, not a T-shirt mockup.
+- Uploads and image assets need a scalable storage abstraction; base64/local storage is not a production asset pipeline.
+
+#### Operational and developer experience
+
+- Add CI for formatting, lint, typecheck, unit tests, package builds, dependency-boundary checks and UI end-to-end tests.
+- Add package-specific READMEs and examples, public API documentation, versioning/release policy and install-from-tarball tests.
+- Add accessibility and responsive visual regression coverage.
+- Separate the reusable editor from commerce, auth, user accounts and production operations.
+
+### 6. Proposed Clothing Kit decisions (not approved)
+
+1. Use `design-types` as the canonical Zod-backed, versioned document contract.
+2. Use millimetres as canonical print-surface geometry; keep viewport and UI state separate.
+3. Keep `canvas-core` plain Node-compatible and framework/vendor independent.
+4. Use renderer-neutral render descriptions and pluggable renderer adapters.
+5. Offer a customizable React editor as an optional package, with documented component slots and extension APIs.
+6. Treat the playground as a reference host application that consumes the public packages.
+7. Put provider-neutral AI contracts/orchestration in `ai-core`; isolate each provider in its own adapter; apply validated proposals through core commands.
+8. Keep 3D garment preview and print export separate from the 2D engine.
+9. Prove each package boundary with automated dependency and consumer tests, not documentation alone.
+
+### Source files inspected
+
+Selected files include `README.md`, `package.json`, `vite.config.ts`, `tsconfig.json`, `docs/ARCHITECTURE.md`, `docs/EXTENDING.md`, `docs/AI.md`, `docs/DRAWING.md`, `src/engine/editor.ts`, `src/engine/commands.ts`, `src/engine/invariants.ts`, `src/engine/serialization.ts`, `src/engine/types.ts`, `src/react/App.tsx`, `Toolbar.tsx`, `Canvas.tsx`, `Inspector.tsx`, `src/app/globals.css`, provider implementations and selected tests.
 
 ## Automated check results
 
@@ -35,7 +160,7 @@ The complete captured command output follows below (terminal ANSI color escape s
 
 ## Remaining work / limitations
 
-Repeat visual and touch flows on actual devices and browsers, retain approved screenshots outside the restricted one-file scope, validate transforms and eraser/export pixels, complete keyboard and screen-reader testing, and exercise real database and remote AI integrations in an appropriately configured environment. The Vite fallback and dummy-URL build are not substitutes for those checks. Nothing here finalizes the proposed Clothing Kit package architecture or authorizes copying reference code.
+Repeat visual and touch flows on actual devices and browsers, retain approved screenshots outside the restricted one-file scope, validate transforms and eraser/export pixels, complete keyboard and screen-reader testing, and exercise real database and remote AI integrations in an appropriately configured environment. Further inspect the complete AI panel/provider selection and server API key handling, and API route validation and persistence schema; the source-level audit identified these as follow-up review areas. The Vite fallback and dummy-URL build are not substitutes for those checks. Nothing here finalizes the proposed Clothing Kit package architecture or authorizes copying reference code.
 
 ## Captured command output
 
