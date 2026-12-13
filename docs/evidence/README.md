@@ -1,0 +1,16 @@
+# React editor browser evidence
+
+The test-only fixture in `tests/browser/` composes the editor, real Konva adapter and a host-owned `ResizeObserver`; it is not a product application. Its stage uses a host-selected fixed height and resizes its width to the editor container. The editor does not own stage sizing, asset loading, or custom slot accessibility.
+
+On Linux x64, Node 22/npm 10, `npm ci` then `npm test` builds the packages and runs `tests/browser.test.mjs` as part of the root suite. To run the browser check separately and refresh these screenshots:
+
+```sh
+BROWSER_SCREENSHOTS_DIR=docs/evidence node --test tests/browser.test.mjs
+```
+
+The pinned `@sparticuz/chromium` binary requires NSS and NSPR shared libraries (for example Debian `libnss3` and `libnspr4`). It is installed via npm; the test does not download a browser. The harness runs headless Chromium 143 on a 1280×800 desktop viewport and a 320×720 touch-emulated mobile viewport. It checks page overflow, actual canvas and stage width/height, host stage resizing, keyboard focus and its visible outline, object selection, arrow-key editing, keyboard undo/redo, touch-emulated selection/clearing on the Konva canvas, and axe automated accessibility checks in unselected and selected states. Screenshots were captured after these interactions:
+
+- [Desktop](editor-desktop.png)
+- [Mobile](editor-mobile.png)
+
+This is one engine and two emulated viewports, not real-device, cross-browser or screen-reader testing. Axe is an automated check, not a comprehensive accessibility audit. The fixture uses a deterministic sample document and a single rectangle; it does not test image assets or production performance.

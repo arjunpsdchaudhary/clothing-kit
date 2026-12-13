@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Editor browser fixture</title>
+    <style>
+      body {
+        margin: 0;
+        font:
+          16px system-ui,
+          sans-serif;
+        color: #161616;
+        background: #f4f6fa;
+      }
+      main {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 920px;
+        padding: 16px;
+        margin: auto;
+      }
+      [aria-label="Printable design surface"] {
+        background: white;
+        box-shadow: inset 0 0 0 1px #595959;
+      }
+      output {
+        display: block;
+        margin-top: 12px;
+      }
+      output::before {
+        content: "Object x (mm): ";
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/bundle.js"></script>
+  </body>
+</html>
