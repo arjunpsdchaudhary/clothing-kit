@@ -49,4 +49,8 @@ The [canvas-studio audit](../reference-audits/canvas-studio.md) supports a singl
 - [ADR 0004: persistence and assets](adr/0004-persistence-assets.md)
 - [ADR 0005: provider-independent AI](adr/0005-provider-independent-ai.md)
 
-All five ADRs are accepted as architectural direction. Details such as schema shape, precision, migration algorithms, extension signatures and package export formats are deferred to their milestones and must not be inferred as implemented contracts. See [tooling](../TOOLING.md), [release policy](../RELEASING.md) and [roadmap](../ROADMAP.md).
+All five ADRs are accepted as architectural direction. The v1 document decisions are specified below; extension signatures and other package export formats remain deferred and must not be inferred as implemented contracts. See [tooling](../TOOLING.md), [release policy](../RELEASING.md) and [roadmap](../ROADMAP.md).
+
+## Design document contract
+
+The initial implemented v1 contract and its coordinate, precision, validation and migration rules are documented in [design-document.md](design-document.md). Milestone 1 remains under review.
