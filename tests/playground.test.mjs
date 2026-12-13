@@ -115,6 +115,13 @@ test("playground browser workflows on desktop and mobile", async (t) => {
         await page.mouse.up();
       }
     };
+    /** @param {import("playwright-core").Locator} canvas @param {{x:number,y:number,width:number,height:number}} box @param {number} x1 @param {number} y1 @param {number} x2 @param {number} y2 */
+    const dragCanvas = async (canvas, box, x1, y1, x2, y2) => {
+      void canvas;
+      await drag(box.x + x1, box.y + y1, x2 - x1, y2 - y1);
+    };
+    /** Physical X of the first object in the inspector or list. */
+    const getX = async () => Number(await page.getByLabel("X mm").inputValue());
 
     await surface.locator("canvas").first().waitFor();
     assert.equal(
@@ -172,6 +179,7 @@ test("playground browser workflows on desktop and mobile", async (t) => {
 
     await page.getByRole("button", { name: "Back", exact: true }).click();
     assert.ok(await page.getByText("A blank canvas awaits.").isVisible());
+    // The 100mm printable area renders at 2px/mm inside a 200x200 stage.
     await page.getByRole("button", { name: /Rectangle/ }).click();
     assert.ok(
       await page
@@ -403,6 +411,7 @@ test("playground browser workflows on desktop and mobile", async (t) => {
     await handle.focus();
     await page.keyboard.press("ArrowRight");
     assert.equal(await page.getByLabel("Width mm").inputValue(), "56");
+    assert.equal(await page.getByLabel("Height mm").inputValue(), "35");
     await page.getByLabel("Rotation degrees").fill("90");
     await page.getByRole("button", { name: "Apply changes" }).click();
     await surface.scrollIntoViewIfNeeded();
@@ -468,6 +477,72 @@ test("playground browser workflows on desktop and mobile", async (t) => {
       await page.mouse.up();
       assert.equal(await page.getByLabel("X mm").inputValue(), oldX);
     }
+    // --- Issue #23: multi-object design, group selection and rotation. ---
+    await page.getByRole("button", { name: /Reset sample/ }).click();
+    await page.getByRole("button", { name: "Front", exact: true }).click();
+    const objects = page.locator(".object-list .object");
+    await objects.first().waitFor();
+    // Select the circle and banner through the object list with modifier clicks.
+    await page.getByRole("button", { name: "ellipse sun" }).click();
+    await page.getByRole("button", { name: "rectangle banner" }).click({
+      modifiers: ["Control"],
+    });
+    assert.equal(
+      await page
+        .getByRole("button", { name: "ellipse sun" })
+        .getAttribute("aria-pressed"),
+      "true",
+    );
+    assert.ok(await page.getByText("2 objects selected").isVisible());
+    // Group move: drag the circle right by 15mm. At 2px/mm and the 1x
+    // viewport that is 30px, and the next guide is 36mm away, so it is exact.
+    await surface.scrollIntoViewIfNeeded();
+    const groupCanvas = surface.locator("canvas").first();
+    const sunBox = await groupCanvas.boundingBox();
+    assert.ok(sunBox);
+    const sunX = await getX();
+    await dragCanvas(groupCanvas, sunBox, 100, 160, 130, 160);
+    assert.equal(await getX(), sunX + 15);
+    assert.equal(
+      await page
+        .getByRole("button", { name: "rectangle banner" })
+        .getAttribute("aria-pressed"),
+      "true",
+    );
+    // Rotate the group 15° clockwise from the group inspector, then undo the
+    // rotation only: the group move must survive.
+    await page
+      .getByRole("button", { name: /Rotate selection 15 degrees clockwise/ })
+      .click();
+    await page.getByRole("button", { name: "ellipse sun" }).click();
+    assert.equal(await page.getByLabel("Rotation degrees").inputValue(), "15");
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    assert.equal(await page.getByLabel("Rotation degrees").inputValue(), "0");
+    assert.equal(await getX(), sunX + 15);
+    // One more undo reverts the group move; redo restores it.
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    assert.equal(await getX(), sunX);
+    await page.getByRole("button", { name: "Redo", exact: true }).click();
+    assert.equal(await getX(), sunX + 15);
+    // Marquee selection from empty canvas (desktop pointer).
+    if (!spec.mobile) {
+      await groupCanvas.click({ position: { x: 5, y: 5 } });
+      await dragCanvas(groupCanvas, sunBox, 8, 8, 192, 192);
+      assert.ok(await page.getByText("3 objects selected").isVisible());
+      await page.getByRole("button", { name: "ellipse sun" }).click();
+    }
+    // Viewport controls are transient and never mutate object geometry.
+    const zoomValue = () => page.getByLabel("Zoom level").textContent();
+    const zoomBefore = await zoomValue();
+    await page.getByRole("button", { name: "Zoom in" }).click();
+    assert.notEqual(await zoomValue(), zoomBefore);
+    await page.getByRole("button", { name: "Fit printable area" }).click();
+    assert.ok(await zoomValue());
+    await page.getByRole("button", { name: "Reset zoom and pan" }).click();
+    assert.equal(await zoomValue(), "100%");
+    assert.equal(await getX(), sunX + 15);
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    assert.equal(await getX(), sunX);
     const violations = (await new AxeBuilder({ page }).analyze()).violations;
     assert.deepEqual(
       violations.map((v) => ({
@@ -484,6 +559,13 @@ test("playground browser workflows on desktop and mobile", async (t) => {
       true,
     );
     assert.deepEqual(errors, []);
+    // Capture the multi-object design with the manipulation controls visible.
+    await page.getByRole("button", { name: /Reset sample/ }).click();
+    await page.getByRole("button", { name: "ellipse sun" }).click();
+    await page.getByRole("button", { name: "rectangle banner" }).click({
+      modifiers: ["Control"],
+    });
+    await surface.scrollIntoViewIfNeeded();
     if (evidence)
       await page.screenshot({
         path: resolve(evidence, `playground-${spec.name}.png`),

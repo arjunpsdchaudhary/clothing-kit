@@ -45,7 +45,25 @@ function sample(): DesignDocument {
         fontFamily: "Arial",
         fontSizeMm: 12,
         fill: "#252c26ff",
-        frame: { x: 12, y: 20, width: 76, height: 40 },
+        frame: { x: 14, y: 12, width: 72, height: 36 },
+        rotation: 0,
+      },
+      {
+        id: "sun",
+        layerId: "front-layer",
+        kind: "shape",
+        shape: "ellipse",
+        fill: "#c8e460ff",
+        frame: { x: 34, y: 52, width: 32, height: 32 },
+        rotation: 0,
+      },
+      {
+        id: "banner",
+        layerId: "front-layer",
+        kind: "shape",
+        shape: "rectangle",
+        fill: "#375f3dff",
+        frame: { x: 14, y: 74, width: 72, height: 14 },
         rotation: 0,
       },
     ],
@@ -76,6 +94,158 @@ const createRenderer: RendererFactory = (container) => {
   };
 };
 
+/** Visible list title for an object; the id is appended for disambiguation. */
+function objectLabel(item: DesignElement) {
+  if (item.kind === "text") return item.text.split("\n")[0] || "Empty text";
+  if (item.kind === "shape") return item.shape;
+  return item.kind;
+}
+function InspectorGroup({
+  controller,
+  elements,
+}: {
+  controller: EditorController;
+  elements: DesignElement[];
+}) {
+  const transformable = elements.filter(
+    (element) => element.kind === "text" || element.kind === "shape",
+  );
+  const center = transformable.length
+    ? {
+        x:
+          Math.min(...transformable.map((item) => item.frame.x)) +
+          (Math.max(
+            ...transformable.map((item) => item.frame.x + item.frame.width),
+          ) -
+            Math.min(...transformable.map((item) => item.frame.x))) /
+            2,
+        y:
+          Math.min(...transformable.map((item) => item.frame.y)) +
+          (Math.max(
+            ...transformable.map((item) => item.frame.y + item.frame.height),
+          ) -
+            Math.min(...transformable.map((item) => item.frame.y))) /
+            2,
+      }
+    : { x: 50, y: 50 };
+  return (
+    <div className="inspector">
+      <div className="section-heading">
+        <h3>{elements.length} objects selected</h3>
+        <span className="badge">group</span>
+      </div>
+      <p className="muted small">
+        Drag any selected object to move the whole selection. Arrow keys move 1
+        mm (Shift: 10 mm).
+      </p>
+      <div className="group-actions">
+        <button
+          className="secondary"
+          type="button"
+          onClick={() => {
+            controller.transaction(
+              transformable.map((element) => {
+                const { frame, rotation } = element;
+                const angle = (rotation * Math.PI) / 180;
+                const next = {
+                  x: center.x - frame.width / 2,
+                  y: center.y - frame.height / 2,
+                };
+                void angle;
+                return {
+                  type: "element.replace" as const,
+                  id: element.id,
+                  element: { ...element, frame: { ...frame, ...next } },
+                };
+              }),
+            );
+          }}
+        >
+          Center horizontally
+        </button>
+        <span className="mini-label muted">
+          {transformable.length} of {elements.length} movable
+        </span>
+        <div className="rotate-row">
+          <button
+            className="tool"
+            type="button"
+            aria-label="Rotate selection 15 degrees counter-clockwise"
+            onClick={() => rotateGroup(controller, elements, -15)}
+          >
+            ↺ 15°
+          </button>
+          <button
+            className="tool"
+            type="button"
+            aria-label="Rotate selection 15 degrees clockwise"
+            onClick={() => rotateGroup(controller, elements, 15)}
+          >
+            ↻ 15°
+          </button>
+          <button
+            className="danger wide"
+            type="button"
+            onClick={() => {
+              controller.transaction(
+                elements.map((element) => ({
+                  type: "element.remove" as const,
+                  id: element.id,
+                })),
+              );
+            }}
+          >
+            Delete {elements.length} objects
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+function rotateGroup(
+  controller: EditorController,
+  elements: DesignElement[],
+  step: number,
+) {
+  const transformable = elements.filter(
+    (element) => element.kind === "text" || element.kind === "shape",
+  );
+  if (!transformable.length) return;
+  const left = Math.min(...transformable.map((item) => item.frame.x));
+  const top = Math.min(...transformable.map((item) => item.frame.y));
+  const right = Math.max(
+    ...transformable.map((item) => item.frame.x + item.frame.width),
+  );
+  const bottom = Math.max(
+    ...transformable.map((item) => item.frame.y + item.frame.height),
+  );
+  const centre = { x: (left + right) / 2, y: (top + bottom) / 2 };
+  const angle = (step * Math.PI) / 180;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const round = (value: number) => Math.round(value * 1000) / 1000;
+  controller.transaction(
+    transformable.map((element) => {
+      const cx = element.frame.x + element.frame.width / 2;
+      const cy = element.frame.y + element.frame.height / 2;
+      const dx = cx - centre.x;
+      const dy = cy - centre.y;
+      return {
+        type: "element.replace" as const,
+        id: element.id,
+        element: {
+          ...element,
+          rotation: (element.rotation + step + 360) % 360,
+          frame: {
+            ...element.frame,
+            x: round(centre.x + dx * cos - dy * sin - element.frame.width / 2),
+            y: round(centre.y + dx * sin + dy * cos - element.frame.height / 2),
+          },
+        },
+      };
+    }),
+  );
+}
 function Inspector({
   controller,
   element,
@@ -392,7 +562,7 @@ function App() {
                 const objects = c.snapshot.document.elements.filter((item) =>
                   ids.has(item.layerId),
                 );
-                const selected = objects.find((item) =>
+                const selected = objects.filter((item) =>
                   c.snapshot.selection.includes(item.id),
                 );
                 return (
@@ -429,19 +599,27 @@ function App() {
                             aria-pressed={c.snapshot.selection.includes(
                               item.id,
                             )}
-                            onClick={() => c.select([item.id])}
+                            aria-label={`${objectLabel(item)} ${item.id}`}
+                            onClick={(event) => {
+                              const ids = c.snapshot.selection;
+                              if (
+                                event.metaKey ||
+                                event.ctrlKey ||
+                                event.shiftKey
+                              )
+                                c.select(
+                                  ids.includes(item.id)
+                                    ? ids.filter((id) => id !== item.id)
+                                    : [...ids, item.id],
+                                );
+                              else c.select([item.id]);
+                            }}
                           >
                             <span className="object-icon">
                               {item.kind === "text" ? "T" : "◧"}
                             </span>
                             <span>
-                              <strong>
-                                {item.kind === "text"
-                                  ? item.text.split("\n")[0] || "Empty text"
-                                  : item.kind === "shape"
-                                    ? item.shape
-                                    : item.kind}
-                              </strong>
+                              <strong>{objectLabel(item)}</strong>
                               <small>{item.id}</small>
                             </span>
                             <span className="object-chevron">›</span>
@@ -449,12 +627,18 @@ function App() {
                         ))}
                       </div>
                     )}
-                    {selected ? (
-                      <Inspector controller={c} element={selected} />
+                    {selected.length > 1 ? (
+                      <InspectorGroup controller={c} elements={selected} />
+                    ) : selected.length === 1 && selected[0] ? (
+                      <Inspector controller={c} element={selected[0]} />
                     ) : (
                       <div className="tip">
                         <strong>Make it yours</strong>
-                        <p>Select an object to edit its properties.</p>
+                        <p>
+                          Tap an object to select it. Ctrl/Cmd or Shift tap adds
+                          objects, and dragging empty canvas marquee-selects a
+                          group.
+                        </p>
                       </div>
                     )}
                   </>

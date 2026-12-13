@@ -70,6 +70,8 @@ Milestones are completed by evidence, not by elapsed time. A milestone is not co
 - Front/back print-surface switching.
 - Responsive mobile-first workflows.
 - Visual regression and end-to-end tests.
+- Multi-selection, group manipulation, rotation and alignment snapping with visible guides (implemented for text/shape in the reference playground via Issue #23).
+- Zoom, fit-to-print-area and panning that stay outside the persisted document (implemented as transient viewport state via Issue #23).
 
 **Exit criteria:** The playground demonstrates the public packages, and key editing flows work across desktop and mobile.
 
