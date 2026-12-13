@@ -1,6 +1,6 @@
 # ADR 0003: Package boundaries and dependencies
 
-- **Status:** Proposed; owner review required.
+- **Status:** Accepted (2026-12-13).
 - **Context:** Developers need independent schema, headless engine, UI and optional integrations. The reference has source separation but is not an independently consumable workspace.
 - **Decision:** Use the [package map and consumer → dependency graph](../OVERVIEW.md) as the target. `design-types` is lowest; `canvas-core` depends only on it internally and runs in plain Node without DOM, React, Konva, Next, persistence vendors or AI SDKs. Renderer adapters, React UI, AI and host applications depend inward, not vice versa. Only declared public exports may cross boundaries. Do not add empty packages; introduce each when its milestone needs it, with scripts, tests and exports.
 - **Consequences:** Package-level consumer, Node-purity, dependency, export and tarball tests are required as packages arrive. The current automated guard enforces its documented subset only; it is not a substitute for transitive, runtime or browser-global audits. Graph or package additions require reviewed changes to map and guard. `renderer-contracts` is conditional; no reverse provider-to-core edge is permitted through a public API shortcut.
