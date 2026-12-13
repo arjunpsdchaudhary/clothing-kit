@@ -49,7 +49,7 @@ Milestones are completed by evidence, not by elapsed time. A milestone is not co
 
 ## Milestone 3 — Renderer and customizable React editor
 
-**Status:** In progress. Issue #15 proposes the renderer contracts and optional Konva adapter as the first bounded slice; review remains outstanding. React UI, accessibility and responsive layouts remain future work. See the [renderer contracts](../packages/renderer-contracts/README.md) and [Konva adapter](../packages/renderer-konva/README.md).
+**Status:** In progress. Issue #15 delivered renderer contracts and the optional Konva adapter in [PR #16](https://github.com/arjunpsdchaudhary/clothing-kit/pull/16). Issue #17 proposes the initial optional React editor with injected rendering, replaceable composition, and mobile-first controls; review and broader accessibility/device verification remain outstanding. See the [renderer contracts](../packages/renderer-contracts/README.md) and [Konva adapter](../packages/renderer-konva/README.md).
 
 - Renderer-neutral render descriptions.
 - Renderer adapter contract.

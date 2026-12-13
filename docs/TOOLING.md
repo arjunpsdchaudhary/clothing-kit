@@ -1,6 +1,6 @@
 # Workspace tooling and verification
 
-Use Node 22 (`.nvmrc`) and npm 10. Install from the committed lockfile with `npm ci`. Root npm workspaces use `packages/*` and `apps/*`; `design-types`, `canvas-core`, `renderer-contracts` and `renderer-konva` are present. No application workspace is implemented.
+Use Node 22 (`.nvmrc`) and npm 10. Install from the committed lockfile with `npm ci`. Root npm workspaces use `packages/*` and `apps/*`; `design-types`, `canvas-core`, `renderer-contracts`, `renderer-konva` and `editor-react` are present. No application workspace is implemented.
 
 Run serially from the repository root:
 
@@ -14,7 +14,7 @@ npm run build
 npm run check:boundaries
 ```
 
-`npm run format` applies Prettier; the reference audit is intentionally ignored because it preserves exact command output. Root lint and typecheck cover the repository tooling, and `npm test` first runs the root Node tests, including the packed-consumer check. The root lint, typecheck, test and build commands then dispatch serially to the corresponding scripts in all four workspaces. The canvas-core typecheck and build first build design-types; each package test builds its package, checks a TypeScript consumer and runs its Node tests. Each new workspace must define appropriate lint, typecheck, test and build scripts and meaningful tests; root ESLint/tsconfig do not automatically configure future package source.
+`npm run format` applies Prettier; the reference audit is intentionally ignored because it preserves exact command output. Root lint and typecheck cover the repository tooling, and `npm test` first runs the root Node tests, including the packed-consumer check. The root lint, typecheck, test and build commands then dispatch serially to the corresponding scripts in all five workspaces. The canvas-core typecheck and build first build design-types; each package test builds its package, checks a TypeScript consumer and runs its Node tests. Each new workspace must define appropriate lint, typecheck, test and build scripts and meaningful tests; root ESLint/tsconfig do not automatically configure future package source.
 
 The boundary guard checks discovered `packages/*` and `apps/*` manifests against the proposed internal graph, rejects unknown/missing/disallowed workspace edges, scans static imports/exports, TypeScript import types and literal `require`/dynamic imports for undeclared or disallowed imports, rejects relative paths escaping a workspace, and blocks common forbidden direct `canvas-core` dependencies/imports. The fixture tests exercise allow and deny cases. It is an early guard, **not proof of transitive dependency purity**: aliases, computed imports, symlinks, DOM globals, Node-only execution, bundled dependencies, package exports and all possible provider/vendor packages need further checks as implementations arrive. The root packed-consumer test additionally exercises both package tarballs and inspects the installed transitive runtime tree; see the [canvas-core README](../packages/canvas-core/README.md) for scope and limitations. Review dependencies and add further purity tests as packages grow.
 
