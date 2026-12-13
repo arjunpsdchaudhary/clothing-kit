@@ -1,6 +1,6 @@
 # Architecture overview
 
-**Status: proposed for owner review**, not an approved public API. The map below is the intended target, not an instruction to create all packages now. ADRs are proposed together with it; Milestone 0 remains open until review and remaining exit evidence. Names are planning names, not published artifacts.
+**Status: approved architecture direction (2026-12-13); not yet a public API.** The owner approved the package map and five ADRs. The map is the intended target, not an instruction to create all packages now. Names are planning names, not published artifacts.
 
 ## Package map and adoption
 
@@ -49,4 +49,4 @@ The [canvas-studio audit](../reference-audits/canvas-studio.md) supports a singl
 - [ADR 0004: persistence and assets](adr/0004-persistence-assets.md)
 - [ADR 0005: provider-independent AI](adr/0005-provider-independent-ai.md)
 
-All five are proposed, not accepted. Details such as schema shape, precision, migration algorithms, extension signatures and package export formats are deferred to their milestones and must not be inferred as implemented contracts. See [tooling](../TOOLING.md), [release policy](../RELEASING.md) and [roadmap](../ROADMAP.md).
+All five ADRs are accepted as architectural direction. Details such as schema shape, precision, migration algorithms, extension signatures and package export formats are deferred to their milestones and must not be inferred as implemented contracts. See [tooling](../TOOLING.md), [release policy](../RELEASING.md) and [roadmap](../ROADMAP.md).
