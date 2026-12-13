@@ -35,7 +35,7 @@ Milestones are completed by evidence, not by elapsed time. A milestone is not co
 
 ## Milestone 2 — Framework-independent canvas core
 
-**Status:** In progress; initial command engine under review in issue #10. [Canvas-core README](../packages/canvas-core/README.md) and [ADR 0006](architecture/adr/0006-canvas-core-commands.md) document its scope. Broader package-consumer and boundary hardening and acceptance review remain outstanding; no milestone completion is claimed. Custom object/primitive registration is deferred to Milestone 3, not a Milestone 2 core deliverable: v1 is a strict union and renderer extensibility must not bypass canonical validation.
+**Status:** In progress; initial command engine merged in [PR #11](https://github.com/arjunpsdchaudhary/clothing-kit/pull/11), with issue #10 open. [Canvas-core README](../packages/canvas-core/README.md) and [ADR 0006](architecture/adr/0006-canvas-core-commands.md) document its scope. Packed-consumer and boundary hardening are under review in [PR #13](https://github.com/arjunpsdchaudhary/clothing-kit/pull/13) / [issue #12](https://github.com/arjunpsdchaudhary/clothing-kit/issues/12); final acceptance review remains outstanding, and no milestone completion is claimed. Custom object/primitive registration is deferred to Milestone 3, not a Milestone 2 core deliverable: v1 is a strict union and renderer extensibility must not bypass canonical validation.
 
 - Node-compatible TypeScript package.
 - Editor engine and immutable document state.

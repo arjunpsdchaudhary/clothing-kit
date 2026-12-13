@@ -1,0 +1,11 @@
+import { parseDesignDocument, serializeDesignDocument, type DesignDocument, type DesignElement } from "@clothing-kit/design-types";
+import { createCanvasEngine, type CanvasCommand, type EditorSnapshot } from "@clothing-kit/canvas-core";
+
+export function usePackages(input: unknown, element: DesignElement): string {
+  const document: DesignDocument = parseDesignDocument(input);
+  const engine = createCanvasEngine(document);
+  const command: CanvasCommand = { type: "element.add", element };
+  engine.execute(command);
+  const snapshot: EditorSnapshot = engine.snapshot();
+  return serializeDesignDocument(snapshot.document);
+}
