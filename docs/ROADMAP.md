@@ -62,7 +62,7 @@ Milestones are completed by evidence, not by elapsed time. A milestone is not co
 
 ## Milestone 4 — Playground and product-quality UX
 
-**Status:** In progress. Issue #19 proposes an initial command-based reference playground; it does not complete the broader milestone or its deferred capabilities.
+**Status:** In progress. Issue #19 delivered an initial command-based reference playground in PR #20. Issue #21 adds direct move and resize interactions for text and shapes; broader milestone work and accessibility/device QA remain outstanding.
 
 - Reference editor experience based on the audited `canvas-studio` interaction patterns.
 - Printable area only in the 2D authoring canvas.

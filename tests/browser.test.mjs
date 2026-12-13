@@ -165,6 +165,13 @@ test("real Chromium: responsive editor, keyboard, touch and accessibility", asyn
       assert.equal(await object.getAttribute("aria-pressed"), "true");
       await page.keyboard.press("Shift+Tab");
       assert.equal(
+        await page
+          .getByRole("button", { name: "Resize selected object" })
+          .evaluate((el) => el === document.activeElement),
+        true,
+      );
+      await page.keyboard.press("Shift+Tab");
+      assert.equal(
         await surface.evaluate((el) => el === document.activeElement),
         true,
       );

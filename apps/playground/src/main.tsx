@@ -88,7 +88,14 @@ function Inspector({
     const form = new FormData(event.currentTarget);
     const x = Number(form.get("x"));
     const y = Number(form.get("y"));
-    const base = { ...element, frame: { ...element.frame, x, y } };
+    const width = Number(form.get("width"));
+    const height = Number(form.get("height"));
+    const rotation = Number(form.get("rotation"));
+    const base = {
+      ...element,
+      rotation,
+      frame: { ...element.frame, x, y, width, height },
+    };
     const next =
       base.kind === "text"
         ? {
@@ -157,6 +164,42 @@ function Inspector({
           />
         </label>
       </div>
+      <div className="coordinates">
+        <label>
+          Width <span>mm</span>
+          <input
+            name="width"
+            type="number"
+            min="1"
+            step="0.001"
+            defaultValue={element.frame.width}
+            required
+          />
+        </label>
+        <label>
+          Height <span>mm</span>
+          <input
+            name="height"
+            type="number"
+            min="1"
+            step="0.001"
+            defaultValue={element.frame.height}
+            required
+          />
+        </label>
+      </div>
+      <label>
+        Rotation <span>degrees</span>
+        <input
+          name="rotation"
+          type="number"
+          min="0"
+          max="359.999"
+          step="0.001"
+          defaultValue={element.rotation}
+          required
+        />
+      </label>
       <button className="secondary wide" type="submit">
         Apply changes
       </button>
