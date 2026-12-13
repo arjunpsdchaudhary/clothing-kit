@@ -17,14 +17,15 @@ import test from "node:test";
 import { importsIn } from "../scripts/check-boundaries.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-/** @param {string} cwd @param {string[]} args */
-function npm(cwd, args) {
+/** @param {string} cwd @param {string[]} args @param {string} [cache] */
+function npm(cwd, args, cache) {
   return execFileSync("npm", args, {
     cwd,
     encoding: "utf8",
     env: {
       ...process.env,
       npm_config_offline: "true",
+      ...(cache ? { npm_config_cache: cache } : {}),
       NODE_PATH: "",
       NODE_OPTIONS: "",
     },
@@ -113,6 +114,24 @@ test("npm-packed ESM and declarations work in an offline external consumer with 
       false,
     );
   }
+  // npm ci installs Zod from the lockfile, but its cache need not contain registry
+  // metadata. Repack that installed dependency locally, with lifecycle scripts disabled.
+  const installedZod = json(join(root, "node_modules", "zod", "package.json"));
+  assert.equal(installedZod.name, "zod");
+  assert.equal(installedZod.version, "4.6.7");
+  const zodPack = JSON.parse(
+    npm(root, [
+      "pack",
+      "--offline",
+      "--ignore-scripts",
+      "--json",
+      "--pack-destination",
+      temp,
+      "./node_modules/zod",
+    ]),
+  );
+  assert.equal(zodPack.length, 1);
+  assert.equal(zodPack[0].filename, "zod-4.6.7.tgz");
   writeFileSync(
     join(temp, "package.json"),
     JSON.stringify({
@@ -122,14 +141,32 @@ test("npm-packed ESM and declarations work in an offline external consumer with 
       type: "module",
     }),
   );
-  npm(temp, [
-    "install",
-    "--offline",
-    "--ignore-scripts",
-    "--no-audit",
-    "--no-fund",
-    ...packed.map((item) => join(temp, item.filename)),
-  ]);
+  npm(
+    temp,
+    [
+      "install",
+      "--offline",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      ...packed.map((item) => join(temp, item.filename)),
+      join(temp, zodPack[0].filename),
+    ],
+    join(temp, "empty-cache"),
+  );
+  const consumerLock = json(join(temp, "package-lock.json"));
+  for (const [name, artifact] of [
+    ["@clothing-kit/design-types", packed[0]?.filename],
+    ["@clothing-kit/canvas-core", packed[1]?.filename],
+    ["zod", zodPack[0].filename],
+  ]) {
+    const resolved = consumerLock.packages[`node_modules/${name}`]?.resolved;
+    assert.equal(
+      resolved,
+      `file:${artifact}`,
+      `Expected local tarball resolution for ${name}`,
+    );
+  }
   const modules = join(temp, "node_modules");
   const dirs = [
     join(modules, "@clothing-kit", "design-types"),
@@ -191,7 +228,24 @@ test("npm-packed ESM and declarations work in an offline external consumer with 
         1,
     );
   }
-  const tree = JSON.parse(npm(temp, ["ls", "--omit=dev", "--all", "--json"]));
+  const tree = JSON.parse(
+    npm(
+      temp,
+      ["ls", "--omit=dev", "--all", "--json"],
+      join(temp, "empty-cache"),
+    ),
+  );
+  const installedCore = tree.dependencies["@clothing-kit/canvas-core"];
+  const installedDesign = tree.dependencies["@clothing-kit/design-types"];
+  assert.deepEqual(Object.keys(installedCore.dependencies), [
+    "@clothing-kit/design-types",
+  ]);
+  assert.equal(
+    installedCore.dependencies["@clothing-kit/design-types"].version,
+    "0.1.0",
+  );
+  assert.deepEqual(Object.keys(installedDesign.dependencies), ["zod"]);
+  assert.equal(installedDesign.dependencies.zod.version, "4.6.7");
   const names = new Set();
   /** @param {{dependencies?: Record<string, object>}} node */
   function visit(node) {
@@ -259,6 +313,6 @@ test("npm-packed ESM and declarations work in an offline external consumer with 
     );
   }
   console.log(
-    `Packed ${packed.map((item) => item.filename).join(", ")}; offline ESM, strict declarations and runtime tree passed.`,
+    `Packed ${packed.map((item) => item.filename).join(", ")} and ${zodPack[0].filename}; empty-cache offline ESM, strict declarations and runtime tree passed.`,
   );
 });
