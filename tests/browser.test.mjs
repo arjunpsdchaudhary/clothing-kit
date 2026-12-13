@@ -154,6 +154,8 @@ test("real Chromium: responsive editor, keyboard, touch and accessibility", asyn
     const canvas = surface.locator("canvas").first();
     const box = await canvas.boundingBox();
     assert.ok(box);
+    /** @param {string} name */
+    const step = (name) => console.log(`[browser] ${size.name}: ${name}`);
     /**
      * @param {{x:number,y:number}} from
      * @param {{x:number,y:number}} to
@@ -247,6 +249,7 @@ test("real Chromium: responsive editor, keyboard, touch and accessibility", asyn
         return { left, top, right, bottom };
       });
     // --- Selection: tap one object, modifier-tap a second. ---
+    step("selection-tap");
     await canvas.click({ position: shapePoint });
     assert.equal(await selection.textContent(), "shape");
     if (!size.mobile) {
@@ -254,6 +257,7 @@ test("real Chromium: responsive editor, keyboard, touch and accessibility", asyn
       await text.click({ modifiers: ["Control"] });
       assert.equal(await selection.textContent(), "shape,text");
       // Marquee from empty space over both objects.
+      step("marquee");
       await shape.click();
       await text.click({ modifiers: ["Control"] });
       await drag(
@@ -267,6 +271,7 @@ test("real Chromium: responsive editor, keyboard, touch and accessibility", asyn
     }
     const original = await inkBounds();
     // --- Multi-selection group move, with live artwork tracking. ---
+    step("group-select");
     if (!size.mobile) {
       await shape.click();
       await text.click({ modifiers: ["Control"] });
@@ -292,13 +297,14 @@ test("real Chromium: responsive editor, keyboard, touch and accessibility", asyn
     await finish(moveClient);
     assert.equal(Number(await x.textContent()), Number(beforeX) + 10);
     assert.equal(await y.textContent(), beforeY);
-    await page.getByRole("button", { name: "Undo" }).click();
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
     assert.equal(await x.textContent(), beforeX);
     assert.deepEqual(await inkBounds(), original);
-    await page.getByRole("button", { name: "Redo" }).click();
+    await page.getByRole("button", { name: "Redo", exact: true }).click();
     assert.equal(Number(await x.textContent()), Number(beforeX) + 10);
-    await page.getByRole("button", { name: "Undo" }).click();
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
     // --- Rotation: the round handle drags the group to a snapped angle. ---
+    step("rotate");
     const rotate = page.getByRole("button", {
       name: "Rotate selected objects",
     });
@@ -323,9 +329,10 @@ test("real Chromium: responsive editor, keyboard, touch and accessibility", asyn
       [15, 30, 45].includes(Number(await rotation.textContent())),
       `rotation snapped: ${await rotation.textContent()}`,
     );
-    await page.getByRole("button", { name: "Undo" }).click();
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
     assert.equal(await rotation.textContent(), "0");
     // --- Snapping guide appears while dragging and the release aligns. ---
+    step("snap");
     await shape.click();
     const snapX = await x.textContent();
     const snapClient = await drag(
@@ -342,9 +349,10 @@ test("real Chromium: responsive editor, keyboard, touch and accessibility", asyn
     );
     await finish(snapClient);
     assert.notEqual(await x.textContent(), snapX);
-    await page.getByRole("button", { name: "Undo" }).click();
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
     assert.equal(await x.textContent(), snapX);
     // --- Viewport: zoom never enters the document or history. ---
+    step("viewport");
     const zoomBefore = Number(await zoom.textContent());
     await page.getByRole("button", { name: "Zoom out" }).click();
     assert.ok(Number(await zoom.textContent()) < zoomBefore);
@@ -358,6 +366,7 @@ test("real Chromium: responsive editor, keyboard, touch and accessibility", asyn
     assert.equal(Number(await zoom.textContent()), 1);
     assert.deepEqual(await inkBounds(), original);
     // --- Pan does not move artwork. ---
+    step("pan");
     await page.getByRole("button", { name: "Pan tool" }).click();
     const panClient = await drag(
       { x: 10, y: 10 },
@@ -374,6 +383,7 @@ test("real Chromium: responsive editor, keyboard, touch and accessibility", asyn
     await page.getByRole("button", { name: "Reset zoom and pan" }).click();
     assert.deepEqual(await inkBounds(), original);
     // --- Cancellation: Escape and pointer cancel leave history untouched. ---
+    step("cancel");
     await shape.click();
     const cancelClient = await drag(
       shapePoint,
@@ -398,6 +408,7 @@ test("real Chromium: responsive editor, keyboard, touch and accessibility", asyn
     assert.deepEqual(await inkBounds(), original);
     assert.equal(await x.textContent(), snapX);
     // --- Keyboard alternatives and focus visibility on desktop. ---
+    step("keyboard");
     if (!size.mobile) {
       await page.keyboard.press("Tab");
       assert.equal(
@@ -421,8 +432,8 @@ test("real Chromium: responsive editor, keyboard, touch and accessibility", asyn
       assert.equal(await selection.textContent(), "shape,text");
       await page.keyboard.press("ArrowDown");
       assert.equal(Number(await y.textContent()), 41);
-      await page.getByRole("button", { name: "Undo" }).click();
-      await page.getByRole("button", { name: "Undo" }).click();
+      await page.getByRole("button", { name: "Undo", exact: true }).click();
+      await page.getByRole("button", { name: "Undo", exact: true }).click();
       assert.equal(await x.textContent(), snapX);
       assert.equal(await y.textContent(), "40");
     }
