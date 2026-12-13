@@ -49,6 +49,8 @@ Milestones are completed by evidence, not by elapsed time. A milestone is not co
 
 ## Milestone 3 — Renderer and customizable React editor
 
+**Status:** In progress. Issue #15 proposes the renderer contracts and optional Konva adapter as the first bounded slice; review remains outstanding. React UI, accessibility and responsive layouts remain future work. See the [renderer contracts](../packages/renderer-contracts/README.md) and [Konva adapter](../packages/renderer-konva/README.md).
+
 - Renderer-neutral render descriptions.
 - Renderer adapter contract.
 - Konva adapter as an implementation, not a core dependency.
