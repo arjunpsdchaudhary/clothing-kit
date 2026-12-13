@@ -1,0 +1,122 @@
+# Roadmap and milestone tracking
+
+Milestones are completed by evidence, not by elapsed time. A milestone is not complete until its acceptance criteria are met, tests are green, documentation is updated, and the review is accepted.
+
+## Milestone 0 — Product and repository foundation
+
+**Status:** In progress
+
+- [x] Establish project purpose and package adoption levels.
+- [x] Define agent and contributor workflow.
+- [x] Establish roadmap and architecture documentation locations.
+- [ ] Complete reference-project audit of `canvas-studio` (including full UI and test review).
+- [ ] Approve package map and dependency graph.
+- [ ] Approve initial architecture decision records.
+- [ ] Establish CI, formatting, linting, typecheck and test conventions.
+- [ ] Establish release/versioning policy for independently published packages.
+
+**Exit criteria:** A developer can understand the product, its package layers, boundaries, milestone process and contribution workflow from repository docs alone. Architecture is approved before foundational code is generated.
+
+## Milestone 1 — Design document contract
+
+- Canonical Zod-backed design document schema.
+- Physical print-area dimensions and units.
+- Front/back/other print surfaces and print constraints.
+- Stable asset references and asset metadata.
+- Cross-reference validation (objects, layers, surfaces, assets).
+- Explicit schema version and migration registry.
+- Serialization/deserialization tests and invalid-document fixtures.
+
+**Exit criteria:** Valid documents round-trip; invalid references and print constraints are rejected with useful structured errors; schema evolution has an explicit migration path.
+
+## Milestone 2 — Framework-independent canvas core
+
+- Node-compatible TypeScript package.
+- Editor engine and immutable document state.
+- Serializable commands and command validation.
+- Undo/redo, transaction grouping and rollback.
+- Selection and viewport separated from persistent document.
+- Geometry operations in canonical units.
+- Registry/extension interfaces for custom object types.
+- No DOM/React/Konva/Next/database/auth/AI SDK dependency.
+
+**Exit criteria:** Core tests run in plain Node test environment; package dependency audit proves the boundary; consumers can create/edit/serialize a document without importing UI packages.
+
+## Milestone 3 — Renderer and customizable React editor
+
+- Renderer-neutral render descriptions.
+- Renderer adapter contract.
+- Konva adapter as an implementation, not a core dependency.
+- Custom object/primitive registration.
+- React editor package with replaceable panels, toolbar actions and slots.
+- Responsive desktop/tablet/mobile layouts and accessible interactions.
+
+**Exit criteria:** A developer can use the engine with a custom UI, or mount the standard React editor and replace/extend documented components without forking the package.
+
+## Milestone 4 — Playground and product-quality UX
+
+- Reference editor experience based on the audited `canvas-studio` interaction patterns.
+- Printable area only in the 2D authoring canvas.
+- Assets, uploads, shapes, drawing, text, layers, inspector, alignment and history.
+- Front/back print-surface switching.
+- Responsive mobile-first workflows.
+- Visual regression and end-to-end tests.
+
+**Exit criteria:** The playground demonstrates the public packages, and key editing flows work across desktop and mobile.
+
+## Milestone 5 — AI core and provider adapters
+
+- Provider-neutral task/request/response contracts.
+- Capability discovery (text, tool calling, image generation, structured output, etc.).
+- Provider/model configuration independent from document format.
+- At least two interchangeable provider adapters plus deterministic mock.
+- Retry, timeout, cancellation, rate-limit and provider error normalization.
+- Fallback/routing policy configurable by host application.
+- Strict validation and command-based application of AI action plans.
+
+**Exit criteria:** Switching providers requires configuration/adapter selection, not changes to canvas-core, document schema or editor UI. Missing provider capabilities fail gracefully.
+
+## Milestone 6 — Print export and preflight
+
+- Print-size raster/vector export.
+- DPI and pixel dimension calculations.
+- Transparent background and color handling policy.
+- Font/asset embedding or packaging strategy.
+- Bleed/safe-area/print-boundary checks where supported.
+- Preflight report with actionable warnings/errors.
+
+**Exit criteria:** Exported output is reproducible and validated against the selected print surface and export profile.
+
+## Milestone 7 — 3D garment preview
+
+- Separate Three.js package.
+- Garment model and print-surface definitions.
+- UV/texture mapping from canonical design document.
+- Front/back garment views and material configuration.
+- Preview quality and performance tests.
+
+**Exit criteria:** 3D preview consumes the same canonical design document without importing or changing canvas-core.
+
+## Milestone 8 — Integration, persistence and production workflows
+
+- Host-injected persistence and asset storage adapters.
+- Integration examples for Next.js and a plain React application.
+- Commerce and order handoff boundaries.
+- Production files, order snapshots and manufacturing metadata.
+- Security, operational and deployment documentation.
+
+**Exit criteria:** An external developer can integrate the chosen package level using docs and examples; production workflows do not leak into the reusable editor packages.
+
+## Milestone 9 — Package hardening and release
+
+- Public API review and semver policy.
+- Package-level README and API reference.
+- ESM/CJS policy decision, type declarations and package exports.
+- Bundle/dependency checks and install-from-tarball integration tests.
+- Changelog, license, security policy and release automation.
+
+**Exit criteria:** Each intended package can be installed and used independently according to its documented dependency requirements.
+
+## Current execution rule
+
+Work only on the active milestone. Keep future work as roadmap items or issues. Update this document when a milestone changes status, with links to the PRs and verification evidence.
