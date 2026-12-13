@@ -50,7 +50,7 @@ The [canvas-studio audit](../reference-audits/canvas-studio.md) supports a singl
 - [ADR 0005: provider-independent AI](adr/0005-provider-independent-ai.md)
 - [ADR 0006: headless commands and atomic history](adr/0006-canvas-core-commands.md) (proposed)
 
-ADRs 0001–0005 are accepted as architectural direction; ADR 0006 is proposed. The v1 document decisions are specified below; extension signatures and other package export formats remain deferred and must not be inferred as implemented contracts. See [tooling](../TOOLING.md), [release policy](../RELEASING.md) and [roadmap](../ROADMAP.md).
+ADRs 0001–0005 are accepted as architectural direction; ADR 0006 is proposed. The v1 document decisions are specified below; renderer extension signatures are described in the renderer-contracts README; other package export formats remain deferred and must not be inferred as implemented contracts. See [tooling](../TOOLING.md), [release policy](../RELEASING.md) and [roadmap](../ROADMAP.md).
 
 ## Design document contract
 
@@ -58,4 +58,4 @@ The initial implemented v1 contract and its coordinate, precision, validation an
 
 ## Extension responsibility
 
-Milestone 3 will design and test renderer-contract registration for custom object/primitive representations. This is not a Milestone 2 `canvas-core` registry: rendering extensions belong at the renderer boundary, while core owns validated commands and state. The v1 document is a strict union; a new persisted kind requires a separately reviewed, versioned `design-types` contract and migration strategy before core can accept it. A renderer registration alone cannot add document kinds or bypass validation, and any future core-level semantics require separate review. No opaque custom payloads or extension APIs are introduced here.
+Milestone 3A implements renderer-contract registration for custom object/primitive representations. This is not a Milestone 2 `canvas-core` registry: rendering extensions belong at the renderer boundary, while core owns validated commands and state. The v1 document is a strict union; a new persisted kind requires a separately reviewed, versioned `design-types` contract and migration strategy before core can accept it. A renderer registration alone cannot add document kinds or bypass validation, and any future core-level semantics require separate review. The renderer contract introduces trusted transient representation factories, not opaque persisted payloads.

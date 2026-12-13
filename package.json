@@ -14,7 +14,7 @@
     "format:check": "prettier --check .",
     "lint": "eslint . && node scripts/workspaces.mjs lint",
     "typecheck": "tsc --noEmit && node scripts/workspaces.mjs typecheck",
-    "test": "node --test tests/*.test.mjs && node scripts/workspaces.mjs test",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs && node scripts/workspaces.mjs test",
     "build": "node scripts/workspaces.mjs build",
     "check:boundaries": "node scripts/check-boundaries.mjs"
   },
