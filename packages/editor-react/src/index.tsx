@@ -259,7 +259,7 @@ export function Editor({
             minHeight: 240,
             width: "100%",
             touchAction: "manipulation",
-            outlineOffset: 2,
+            outlineOffset: -2,
           }}
         />
         {slots?.overlay?.(controller)}
@@ -277,7 +277,16 @@ export function Editor({
             <div style={row}>
               {objects.map((object) => (
                 <button
-                  style={button}
+                  style={{
+                    ...button,
+                    ...(snapshot.selection.includes(object.id)
+                      ? {
+                          background: "#174f9c",
+                          color: "#ffffff",
+                          fontWeight: 700,
+                        }
+                      : {}),
+                  }}
                   type="button"
                   key={object.id}
                   aria-pressed={snapshot.selection.includes(object.id)}

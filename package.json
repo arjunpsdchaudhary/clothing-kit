@@ -19,10 +19,14 @@
     "check:boundaries": "node scripts/check-boundaries.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.11.0",
     "@eslint/js": "9.39.4",
+    "@sparticuz/chromium": "143.0.4",
     "@types/node": "22.19.15",
+    "esbuild": "0.27.2",
     "eslint": "9.39.4",
     "globals": "16.5.0",
+    "playwright-core": "1.57.0",
     "prettier": "3.7.4",
     "typescript": "5.9.3"
   }

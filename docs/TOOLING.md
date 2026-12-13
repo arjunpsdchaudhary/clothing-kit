@@ -36,3 +36,7 @@ Local Linux, Node `v22.22.3`, npm `10.9.8`, commands run serially:
 | `git diff --check`         |    0 | No whitespace errors in tracked changes.                                                      |
 
 These results cover the foundation, not the reference repository checks or a future package implementation. The current guard tests are fixtures and do not establish that a package has passed boundary review.
+
+## Browser verification
+
+The root test suite includes the Linux x64 Chromium browser harness documented in [browser evidence](evidence/README.md). It uses the pinned npm-packaged Chromium and needs the system NSS/NSPR shared libraries. No browser or asset downloads are made by the test. Browser results do not replace physical-device or assistive-technology testing.
