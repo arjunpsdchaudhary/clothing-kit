@@ -16,7 +16,7 @@ The 2D authoring surface represents the printable design area. Garment mockups a
 
 ## Project status
 
-This repository is in its foundation and specification phase. APIs and package boundaries are being designed before implementation. See [PROJECT.md](./PROJECT.md), [the roadmap](./docs/ROADMAP.md), and [the architecture](./docs/architecture/OVERVIEW.md) as they are added.
+This repository is in its foundation and specification phase. APIs and package boundaries are being designed before implementation. See [PROJECT.md](./PROJECT.md), [the roadmap](./docs/ROADMAP.md), and [the architecture](./docs/architecture/OVERVIEW.md) for current proposals and status.
 
 ## Development approach
 
@@ -33,3 +33,7 @@ A developer should be able to install only the design-types package, only the ca
 ## License
 
 License has not yet been selected. Do not assume that this project is open-source licensed until a LICENSE file is added.
+
+## Workspace verification
+
+See [workspace tooling](./docs/TOOLING.md) for Node, install, formatting, checks, CI and current no-package limitations. [Release conventions](./docs/RELEASING.md) do not authorize publication before licensing and owner approval.

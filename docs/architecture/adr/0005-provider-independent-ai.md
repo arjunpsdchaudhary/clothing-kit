@@ -1,0 +1,7 @@
+# ADR 0005: Provider-independent AI contracts
+
+- **Status:** Proposed; owner review required.
+- **Context:** Manual editing must work without AI, and vendor formats, capabilities, pricing and failure modes vary. The reference uses local and hosted providers but its common contract does not cover every capability or routing concern.
+- **Decision:** `ai-core` owns provider-neutral task, capability, cancellation, normalized error and proposal contracts. Vendor adapters isolate SDKs, request formats and model-specific details; hosts inject providers, secrets, policy and budgets. Check capabilities per model; handle rate limits, timeout, refusal and malformed output distinctly. Fallback/retry must be host-configured and safe for the operation. Treat all output as untrusted: parse, validate permissions/references/limits, then apply approved operations atomically through the same validated commands and history as manual edits. Never directly replace the store. Provide a deterministic mock for tests and demos.
+- **Consequences:** Provider changes need neither persisted document migration nor core changes. Hosts must keep credentials off the client where appropriate and control data sent externally. Adapter conformance tests should cover capability mismatch, errors, cancellation and rollback; concrete schemas, quotas and extension signatures remain future work. See [provider independence](../ai-provider-independence.md).
+- **Alternatives:** A single vendor SDK or vendor tool-call schema inside core creates lock-in and leaks credentials; rejected.

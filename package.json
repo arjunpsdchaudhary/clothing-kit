@@ -1,0 +1,29 @@
+{
+  "name": "clothing-kit-workspace",
+  "private": true,
+  "version": "0.0.0",
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint . && node scripts/workspaces.mjs lint",
+    "typecheck": "tsc --noEmit && node scripts/workspaces.mjs typecheck",
+    "test": "node --test tests/*.test.mjs && node scripts/workspaces.mjs test",
+    "build": "node scripts/workspaces.mjs build",
+    "check:boundaries": "node scripts/check-boundaries.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.4",
+    "@types/node": "22.19.15",
+    "eslint": "9.39.4",
+    "globals": "16.5.0",
+    "prettier": "3.7.4",
+    "typescript": "5.9.3"
+  }
+}

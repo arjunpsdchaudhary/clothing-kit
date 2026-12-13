@@ -1,0 +1,9 @@
+# Immutable captured reference check output; do not reflow command evidence.
+docs/reference-audits/canvas-studio.md
+package-lock.json
+# Existing baseline documents not changed by this tooling foundation.
+AGENTS.md
+PROJECT.md
+docs/ROADMAP-MILESTONE-TEMPLATE.md
+docs/architecture/ai-provider-independence.md
+.github/pull_request_template.md
