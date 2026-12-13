@@ -1,6 +1,6 @@
 # Architecture overview
 
-**Status: approved architecture direction (2026-12-13); not yet a public API.** The owner approved the package map and five ADRs. The map is the intended target, not an instruction to create all packages now. Names are planning names, not published artifacts.
+**Status: approved architecture direction (2026-12-13); not yet a public API.** The owner approved the package map and ADRs 0001–0006. The map is the intended target, not an instruction to create all packages now. Names are planning names, not published artifacts.
 
 ## Package map and adoption
 
@@ -48,9 +48,9 @@ The [canvas-studio audit](../reference-audits/canvas-studio.md) supports a singl
 - [ADR 0003: package boundaries](adr/0003-package-boundaries.md)
 - [ADR 0004: persistence and assets](adr/0004-persistence-assets.md)
 - [ADR 0005: provider-independent AI](adr/0005-provider-independent-ai.md)
-- [ADR 0006: headless commands and atomic history](adr/0006-canvas-core-commands.md) (proposed)
+- [ADR 0006: headless commands and atomic history](adr/0006-canvas-core-commands.md) (accepted)
 
-ADRs 0001–0005 are accepted as architectural direction; ADR 0006 is proposed. The v1 document decisions are specified below; renderer extension signatures are described in the renderer-contracts README; other package export formats remain deferred and must not be inferred as implemented contracts. See [tooling](../TOOLING.md), [release policy](../RELEASING.md) and [roadmap](../ROADMAP.md).
+ADRs 0001–0006 are accepted as architectural direction. The v1 document decisions are specified below; renderer extension signatures are described in the renderer-contracts README; other package export formats remain deferred and must not be inferred as implemented contracts. See [tooling](../TOOLING.md), [release policy](../RELEASING.md) and [roadmap](../ROADMAP.md).
 
 ## Design document contract
 
