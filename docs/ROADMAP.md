@@ -21,6 +21,8 @@ Milestones are completed by evidence, not by elapsed time. A milestone is not co
 
 ## Milestone 1 — Design document contract
 
+**Status:** In progress; implementation under review (issue #7). See [v1 contract](architecture/design-document.md) and the [package README](../packages/design-types/README.md). Exact local checks are recorded in the README; approval and release readiness remain outstanding.
+
 - Canonical Zod-backed design document schema.
 - Physical print-area dimensions and units.
 - Front/back/other print surfaces and print constraints.

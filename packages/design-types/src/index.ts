@@ -14,8 +14,8 @@ const value = z
   .min(-1_000_000)
   .max(1_000_000)
   .refine(
-    (n) => Number(n.toFixed(3)) === n,
-    "At most three decimal places are allowed",
+    (n) => !Object.is(n, -0) && Number(n.toFixed(3)) === n,
+    "Use at most three decimal places and do not use negative zero",
   );
 const positive = value.refine((n) => n > 0, "Must be greater than zero");
 const nonnegative = value.refine((n) => n >= 0, "Must be non-negative");
