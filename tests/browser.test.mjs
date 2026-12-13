@@ -1,3 +1,17 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createServer } from "node:http";
+import { readFileSync, mkdirSync } from "node:fs";
+import { resolve } from "node:path";
+import { build } from "esbuild";
+import sparticuz from "@sparticuz/chromium";
+import { chromium } from "playwright-core";
+import AxeBuilder from "@axe-core/playwright";
+
+const root = process.cwd();
+const evidence = process.env.BROWSER_SCREENSHOTS_DIR;
+const PIXELS_PER_MM = 2;
 test("real Chromium: responsive editor, keyboard, touch and accessibility", async (t) => {
   try {
     execFileSync("npm", ["run", "build"], { cwd: root, stdio: "pipe" });
